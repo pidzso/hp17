@@ -1,19 +1,19 @@
-# layer_cnf.py: the layer system of a one-wildcard upcycle (Proposition 29 of the paper) as a CNF with no
+# layer_cnf.py: the layer system of a one-wildcard upcycle (Proposition 11 of the paper) as a CNF with no
 # auxiliary variables.
 #
 # Variables: x[k][f], k = 0..n-1 (place of the wildcard in the window), f in Z_a^(n-1)
 # (the letters of the window, wildcard deleted). x[k][f] = 1 iff the upcycle has a window with its
 # wildcard at place k and letters f.  var id = 1 + k*M + index(f), M = a^(n-1), index = base-a value.
-# (b) cover: for every w in Z_a^n exactly one k has x[k][w without place k] = 1.
+# (a) cover: for every w in Z_a^n exactly one k has x[k][w without place k] = 1.
 #     Clauses: one clause of n literals, and n(n-1)/2 binary clauses.
-# (c) balance: for k = 1..n-1 and m in Z_a^(n-2):
+# (b) balance: for k = 1..n-1 and m in Z_a^(n-2):
 #     #{c : x[k][c m] = 1} = #{c : x[k-1][m c] = 1}
 #     (the window after a window with wildcard at place k has its wildcard at place k-1 and its
 #     letters are the old letters without the first, plus one new last letter).
 #     Clauses, direct: for j = 0..a-1, every (j+1)-subset S of one side and (a-j)-subset T of the
 #     other side: not(all of S) or (some of T). 2*C(2a, a-1) clauses of a+1 literals per equation.
-# Every clause is a consequence of (b) or (c) alone, so UNSAT of the CNF proves that the system
-# (b)+(c) has no solution.
+# Every clause is a consequence of (a) or (b) alone, so UNSAT of the CNF proves that the system
+# (a)+(b) has no solution.
 #
 # usage:
 #   python layer_cnf.py gen n a OUT.cnf                    (standard library only)

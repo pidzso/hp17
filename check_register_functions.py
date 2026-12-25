@@ -1,6 +1,6 @@
 # check_register_functions.py : the register construction for d = 3..dmax with several spanning trees each, tested by check_phi
 # (admissibility, the hypothesis of the lift: (S), G_phi strongly connected, period 2). Controls: functions that must fail.
-# Also the functions printed in Examples 24 and 25 of the paper, and the number of admissible functions on d bits
+# Also the functions printed in Examples 24 and 25 of long/hp17-long.pdf, and the number of admissible functions on d bits
 # for d = 1..4, by testing all 2^(2^d) functions. Standard library only.
 # usage: python check_register_functions.py dmax seeds
 import sys, os, importlib.util

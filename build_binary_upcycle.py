@@ -1,4 +1,4 @@
-# build_binary_upcycle.py : (4d,2,d) upcycle from the complemented cycling register (Sections 3 and 4 of the paper).
+# build_binary_upcycle.py : (4d,2,d) upcycle from the complemented cycling register (Sections 3 and 4 of long/hp17-long.pdf).
 # usage: python build_binary_upcycle.py d [seed]      writes out/phi_d<d>.txt and out/binary_d<d>.txt
 # Conventions: a d-bit word x_1..x_d is an int with x_1 the most significant bit. Left shift register.
 # 0v / 1v = prepend a bit to v (d-1 bits); v0 / v1 = append.

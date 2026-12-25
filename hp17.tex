@@ -1,7 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage[hmargin=1in,vmargin=0.9in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{tikz}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 
@@ -12,19 +11,11 @@
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{remark}[theorem]{Remark}
-\newtheorem{example}[theorem]{Example}
-\theoremstyle{plain}
-\newtheorem{mainthm}{Theorem}
-\renewcommand{\themainthm}{\Alph{mainthm}}
 
 \newcommand{\D}{\diamond}
 \newcommand{\Z}{\mathbb{Z}}
-\newcommand{\cW}{\mathcal{W}}
-\newcommand{\cO}{\mathcal{O}}
-\newcommand{\F}{\mathbb{F}}
-\newcommand{\cond}{\textup{(S)}}
 
-\title{Binary universal partial cycles with $d$ wildcards in windows of length $4d$, and non-existence for small window lengths}
+\title{Non-existence of universal partial cycles for small window lengths}
 \author{Bal\'azs Pej\'o\\[2pt] {\small CrySyS Lab, Budapest University of Technology and Economics, Budapest, Hungary}\\ {\small\texttt{pejo@crysys.hu}}}
 \date{}
 
@@ -32,12 +23,12 @@
 \maketitle
 
 \begin{abstract}
-A universal partial cycle (upcycle) for $A^n$, where $A$ is an alphabet of $a$ letters, is a cyclic word over $A\cup\{\D\}$ in which every word of length $n$ is covered by exactly one window of length $n$, the wildcard $\D$ standing for any letter; every window holds the same number $d$ of wildcards, the diamondicity. We prove three results. (A) For every $d\ge3$ there is a binary upcycle with window length $4d$ and diamondicity $d$, with the wildcards at the positions $0\bmod4$; with the case $d=1$ and a computation for window length $8$, a nontrivial binary upcycle of frame period $4$ exists for window length $n$ if and only if $4\mid n$ and $n\ne8$. The upcycles are lifts of the cycle $(\D100\D011)$ by a Boolean function on the columns of a window; we characterise the functions whose lift closes into one cycle by a degree condition and by strong connectivity with period $2$ of a shift graph on $\{0,1\}^d$, and we obtain such functions from the complemented cycling register and a spanning tree of its cycles. (B) For every $a\ge2$ there is no upcycle with $(n,d)\in\{(6,2),(7,3),(8,3),(9,4),(10,4),(10,5),(11,5),(12,6)\}$; the proof is a finite case analysis around the window that covers a constant word, with two tests proved sound and a certificate for each case that a short program checks without search. This lowers the bound $d\le D(n)-1$ of Fillmore, Goeckner, Kirsch, Martin and McGinnis by one for $6\le n\le12$ and by two for $n=10$. (C) There is no upcycle with $(n,a,d)=(5,5,1)$ or $(9,3,3)$, and no binary upcycle with $n=8$ and $d\in\{2,3\}$; the cases $(5,5,1)$ and $(9,3,3)$ are reduced to propositional formulas whose unsatisfiability is certified by proofs that pass an independent checker, and the binary case $d=2$ rests on two exhaustive searches and a SAT encoding. Consequently every nontrivial upcycle over an alphabet of odd size has length at least $2187$.
+A universal partial cycle (upcycle) for $A^n$, where $A$ is an alphabet of $a$ letters, is a cyclic word over $A\cup\{\D\}$ in which every word of length $n$ is covered by exactly one window of length $n$, the wildcard $\D$ standing for any letter; every window holds the same number $d$ of wildcards, the diamondicity. We prove two non-existence results. First, for every $a\ge2$ there is no upcycle with $(n,d)\in\{(6,2),(7,3),(8,3),(9,4),(10,4),(10,5),(11,5),(12,6)\}$. The proof is a finite case analysis around the window that covers a constant word, with two tests proved sound and a certificate for each case that a short program checks without search. This lowers the bound $d\le D(n)-1$ of Fillmore, Goeckner, Kirsch, Martin and McGinnis by one for $6\le n\le12$ and by two for $n=10$. Second, there is no upcycle with $(n,a,d)=(9,3,3)$ or $(5,5,1)$. Both cases are reduced to propositional formulas whose unsatisfiability is certified by proofs that pass an independent checker. Consequently every nontrivial upcycle over an alphabet of odd size has length at least $2187$. The case $(5,5,1)$ and the binary case of $(n,d)=(8,3)$ were also excluded by Budnitz.
 \end{abstract}
 
-\noindent\textbf{Keywords:} universal partial cycle, universal partial word, wildcard, de Bruijn sequence, Euler circuit, shift register, computer-assisted proof.
+\noindent\textbf{Keywords:} universal partial cycle, universal partial word, wildcard, de Bruijn sequence, non-existence, satisfiability solver, computer-assisted proof.
 
-\noindent\textbf{MSC 2020:} 68R15 (primary); 05B30, 94A55 (secondary).
+\noindent\textbf{MSC 2020:} 68R15 (primary); 05B30, 68V05 (secondary).
 
 \section{Introduction}
 
@@ -45,32 +36,16 @@ Let $A=\{0,1,\dots,a-1\}$ with $a\ge2$, and let $\D\notin A$ be a wildcard. A pa
 
 Before the preprints discussed below, all known nontrivial upcycles had $d=1$ and an even alphabet: $(4,2k,1)$ \cite[Theorem~5.2]{GGH18} (cyclic by \cite[Theorem~4.8]{GGH18} for $k\ge2$, and for $k=1$ by the remark after \cite[Example~5.3]{GGH18}) and $(8,2k,1)$ \cite[Theorem~3.1 and Corollary~5.3]{FGKMM}. Fillmore et al.\ ask whether upcycles with $d>1$ exist \cite[Question~9.2]{FGKMM}, and close their non-existence section with a table of the triples $(n,a,d)$, $4\le n\le12$, that their results leave open \cite[Table~4]{FGKMM}. Carey, Kearney, Kirsch and Popescu remark that it is not known whether any upcycle exists over an alphabet of odd size \cite[Section~6]{CKKP}.
 
-\paragraph{Recent unrefereed preprints.} In an unrefereed record, He \cite[Theorem~2]{He26} states that for every even $a\ge4$ and every $d\ge1$ there is a nontrivial upcycle over $\Z/a\Z$ with window length $4d$, diamondicity $d$ and length $a^{3d}$; these are the first examples with more than one wildcard per window, among them $(8,4,2)$ and $(12,4,3)$ \cite[Section~4.4 and Corollary~3]{He26}. His construction lifts the eight windows of the cycle $(001\D110\D)$: a window of length $4d$ is read as $d$ rows of length $4$, and each of its four columns is replaced by the bit that says in which half of $\Z/a\Z$ the column sum lies \cite[Section~4.1]{He26}. Coverage and balance of the resulting overlap graph hold for every even $a$, and connectivity is proved by an argument that uses two consecutive values in each half and hence $a\ge4$; his Section~5 states that the construction does not settle the binary case with several wildcards. For $a=2$ the column bit is the parity of the column, and that lift splits into several cycles for every $d\ge2$ (Remark~\ref{rem:parity}). We credit He with the column lift and with the first examples with more than one wildcard. The first part of Lemma~\ref{lem:balance} and Lemma~\ref{lem:fourstep} extend \cite[Sections~4.2 and~4.3]{He26} from the half-sum bit to an arbitrary Boolean function $\varphi$: there an overlap is identified by the bits of its three full columns, its in- and out-degrees agree because each required bit leaves $a/2$ choices for the missing letter, and a stage of four shifts flips the three bits while each column is updated independently of the others. The converse in Lemma~\ref{lem:balance}, Lemma~\ref{lem:connect}, Theorem~\ref{thm:lift} and Section~\ref{sec:register} are not in \cite{He26}. For $d=1$, two further unrefereed records give binary upcycles for every $n=2^k$, $k\ge2$. A GitHub repository \cite{Pu26}, created on 30 November 2026, doubles the window length: from an upcycle with one wildcard per window over an alphabet of even size it builds one with windows of twice the length over the same alphabet, by interleaving copies of the given upcycle with a word built from the de Bruijn cycle that fills its wildcards. Correia \cite{Co26} uses matchings that are invariant under the complemented cycling register. Budnitz posted three manuscripts dated 17 December 2026 that overlap with this paper. The first \cite{Bu26a} proves that a binary upcycle with window length $sd$ and $d$ wildcards at distance $s$ exists if and only if $s\ge4$ is a power of two and $(s,d)\ne(4,2)$; this contains Theorem~\ref{thm:A} and Corollary~\ref{cor:period4}. The other two exclude binary upcycles with $n=8$ and $d\in\{2,3\}$ \cite{Bu26b} and the case $(5,5,1)$ \cite{Bu26c}, which are parts of Theorem~\ref{thm:C}. We claim no priority for these results.
+\paragraph{Recent unrefereed preprints.} He \cite[Theorem~2]{He26} states that for every even $a\ge4$ and every $d\ge1$ there is a nontrivial upcycle with window length $4d$ and diamondicity $d$ over an alphabet of $a$ letters; these are the first examples with more than one wildcard per window that we know of. The record is no longer available. For $d=1$, a GitHub repository \cite{Pu26} and Correia \cite{Co26} give binary upcycles for every $n=2^k$, $k\ge2$. Budnitz \cite[Theorem~1]{Bu26a} proves that for $s\ge2$ and $d\ge1$ a binary upcycle with window length $sd$ and $d$ wildcards at distance $s$ exists if and only if $s$ is a power of two, $s\ge4$ and $(s,d)\ne(4,2)$. Two further manuscripts of Budnitz overlap with this paper: \cite{Bu26b} excludes binary upcycles with $n=8$ and $d\ge2$, where $d=3$ is a case of Theorem~\ref{thm:B}, and \cite{Bu26c} excludes $(5,5,1)$, a case of Theorem~\ref{thm:C}. We claim no priority for these two cases.
 
 \subsection*{Results}
 
-\begin{mainthm}\label{thm:A}
-For every integer $d\ge3$ there is a binary upcycle with window length $n=4d$, diamondicity $d$ and length $2^{3d}$, whose wildcards are exactly the positions $i\equiv0\pmod4$.
-\end{mainthm}
-
-The proof (Sections~\ref{sec:lift} and~\ref{sec:register}) is by hand. A cyclic word with wildcards exactly at the positions $0\bmod 4$ has frame period $4$ in the sense of \cite[Definition~8.1]{FGKMM}.
-
-\begin{corollary}\label{cor:period4}
-A nontrivial binary upcycle of frame period $4$ with window length $n$ exists if and only if $4\mid n$ and $n\ne8$.
-\end{corollary}
-
-\begin{corollary}\label{cor:mult}
-For every $d\ge3$ and $k\ge1$ there is a $(4d,2k,d)$ upcycle.
-\end{corollary}
-
-For even $a=2k\ge4$ Corollary~\ref{cor:mult} is contained in the statement of \cite[Theorem~2]{He26}; the binary case is Theorem~\ref{thm:A}. The criterion of Theorem~\ref{thm:lift} for an arbitrary $\varphi$ and the register functions of Section~\ref{sec:register} are not in \cite{He26}. The word with $d=3$, of length $512$, is printed in Example~\ref{ex:12}; since $12\nmid512$, it is a binary upcycle whose window length does not divide its length.
-
-\begin{mainthm}\label{thm:B}
+\begin{theorem}\label{thm:B}
 Let $a\ge2$. There is no $(n,a,d)$ upcycle with
 \[
 (n,d)\in\{(6,2),(7,3),(8,3),(9,4),(10,4),(10,5),(11,5),(12,6)\}.
 \]
-\end{mainthm}
+\end{theorem}
 
 Fillmore et al.\ define $D(n)$ as the least $d$ such that every word in $\{\bullet,\D\}^n$ with at least $d$ wildcards is curtained (Definition~\ref{def:curtain}) and prove $d\le D(n)-1$ for every upcycle \cite[Definition~8.8 and Lemma~8.9]{FGKMM}; their Table~3 gives $D(6),\dots,D(12)=3,4,4,5,6,6,7$. Theorem~\ref{thm:B} excludes $d=D(n)-1$ for $6\le n\le12$ and also $d=D(10)-2=4$:
 
@@ -78,23 +53,29 @@ Fillmore et al.\ define $D(n)$ as the least $d$ such that every word in $\{\bull
 Every upcycle with window length $6\le n\le12$ has $d\le D(n)-2$, and every upcycle with $n=10$ has $d\le3$.
 \end{corollary}
 
-The bound is sharp at $n=8$, where an $(8,4,2)$ upcycle exists by \cite[Theorem~2]{He26} (its witness file, part of the record \cite{He26}, was checked against the definition and is not part of the supplementary material); at $n=4$ it fails, since $D(4)=2$ and $(4,2,1)$ upcycles exist. The proof of Theorem~\ref{thm:B} (Section~\ref{sec:tree}) fixes the window that covers a constant word, names letters by first occurrence, and fills positions outwards until one of two tests fires; both tests are proved sound, and the finite case trees are given as certificates. The first test contains the argument of \cite[Theorem~8.4]{FGKMM}; the second excludes frames that, to our knowledge, no published result excludes for the alphabet sizes of Table~\ref{tab:4}.
+The bound is sharp at $n=8$, where an $(8,4,2)$ upcycle exists \cite[Theorem~2]{He26}; one is given in the supplementary material (Section~\ref{sec:cert}); at $n=4$ it fails, since $D(4)=2$ and $(4,2,1)$ upcycles exist. The proof of Theorem~\ref{thm:B} (Section~\ref{sec:tree}) fixes the window that covers a constant word, names letters by first occurrence, and fills positions outwards until one of two tests fires; both tests are proved sound, and the finite case trees are given as certificates. The first test contains the argument of \cite[Theorem~8.4]{FGKMM}; the second excludes frames that, apart from the binary case $(8,2,3)$ treated in \cite{Bu26b}, no result known to us excludes for the alphabet sizes of Table~\ref{tab:4}.
 
-\begin{mainthm}\label{thm:C}
-There is no $(5,5,1)$ upcycle and no $(9,3,3)$ upcycle, and no binary upcycle with window length $8$ has diamondicity $2$ or $3$.
-\end{mainthm}
+\begin{theorem}\label{thm:C}
+There is no $(9,3,3)$ upcycle and no $(5,5,1)$ upcycle.
+\end{theorem}
 
-Theorem~\ref{thm:C} is computer-assisted. For $(5,5,1)$ we prove that the windows of a one-wildcard upcycle satisfy a system of exact-cover and balance conditions (Proposition~\ref{prop:layers}), and a propositional formula with $3125$ variables, each of whose clauses follows from one of these conditions, is unsatisfiable, with a proof in DRUP format that passes an independent checker. For $(9,3,3)$ a propositional encoding of the upcycle property is unsatisfiable for each of the $7$ classes of frames, again with DRUP proofs that pass the same checker. For binary window length $8$ and $d=2$ there is no proof certificate: this case rests on two exhaustive searches, written independently of each other, and on a SAT encoding (Section~\ref{sec:cert}). The binary case $d=3$ is also contained in Theorem~\ref{thm:B}.
+Theorem~\ref{thm:C} is computer-assisted. For $(9,3,3)$ a propositional encoding of the upcycle property is unsatisfiable for each of the $7$ classes of frames, with proofs in DRUP format that pass an independent checker. For $(5,5,1)$ we prove that the windows of a one-wildcard upcycle satisfy a system of exact-cover and balance conditions (Proposition~\ref{prop:layers}), and a propositional formula with $3125$ variables, each of whose clauses follows from one of these conditions, is unsatisfiable, again with a DRUP proof that passes the same checker.
 
 \begin{corollary}\label{cor:odd}
 Every nontrivial upcycle over an alphabet of odd size has length at least $2187=3^7$, and length $2187$ is possible only for $(n,a,d)=(9,3,2)$.
 \end{corollary}
 
-Whether a nontrivial upcycle over an odd alphabet exists remains open; $(9,3,2)$ is the first undecided case. Section~\ref{sec:db} adds a remark on one-wildcard upcycles as de Bruijn sequences and on their linear complexity, Section~\ref{sec:cert} describes the certificates and programs, Section~\ref{sec:table} updates \cite[Table~4]{FGKMM}, and Section~\ref{sec:open} lists open questions. Statement numbers of \cite{FGKMM} refer to arXiv:2310.13067v3.
+Whether a nontrivial upcycle over an odd alphabet exists remains open; $(9,3,2)$ is the first undecided case.
+
+\begin{remark}\label{rem:constr}
+The supplementary material also contains a proof, formalized in Lean, that for every $d\ge3$ there is a binary upcycle with window length $4d$ and diamondicity $d$ whose wildcards are exactly the positions $0\bmod4$. As in \cite{He26} and \cite{Bu26a}, the eight windows of a $(4,2,1)$ upcycle, here $(\D100\D011)$, are lifted by a function on the columns of a window; the function comes from a spanning tree on the cycles of the complemented cycling register. The statement is a case of \cite[Theorem~1]{Bu26a}, and we claim no priority for it.
+\end{remark}
+
+Section~\ref{sec:cert} describes the certificates and programs, Section~\ref{sec:table} updates \cite[Table~4]{FGKMM}, and Section~\ref{sec:open} lists open questions. Statement numbers of \cite{FGKMM} refer to arXiv:2310.13067v3.
 
 \section{Preliminaries}\label{sec:prelim}
 
-Indices of cyclic words of length $L$ are taken modulo $L$, and we often read a cyclic word as an $L$-periodic sequence indexed by $\Z$. The window of $u$ at $i$ is $u_i\cdots u_{i+n-1}$; its \emph{places} are $0,\dots,n-1$. Two windows at positions $i\not\equiv j\pmod L$ are \emph{distinct}; in an upcycle distinct windows cover disjoint sets of words, and each window with $d$ wildcards covers $a^d$ words, so a cyclic partial word of length $a^{n-d}$ with $d$ wildcards in every window is an upcycle as soon as no word is covered twice.
+Indices of cyclic words of length $L$ are taken modulo $L$, and we often read a cyclic word as an $L$-periodic sequence indexed by $\Z$. The window of $u$ at $i$ is $u_i\cdots u_{i+n-1}$; its \emph{places} are $0,\dots,n-1$. Two windows at positions $i\not\equiv j\pmod L$ are \emph{distinct}; in an upcycle distinct windows cover disjoint sets of words.
 
 \begin{lemma}\label{lem:agree}
 Two partial words $x,y$ of length $n$ cover a common word if and only if $x_j=y_j$ for every place $j$ at which both $x_j$ and $y_j$ are letters.
@@ -110,249 +91,7 @@ If the condition holds, the word $w$ with $w_j=x_j$ where $x_j\in A$, $w_j=y_j$ 
 A word $f\in\{\bullet,\D\}^n$ is $k$-curtained ($1\le k\le n$) if for each $1\le i\le k$ either $f_i=\D$ or $f_{n-k+i}=\D$ (positions $1,\dots,n$); it is curtained if it is $k$-curtained for some $k$.
 \end{definition}
 
-We use the following results of Fillmore et al.: the frame period $m$ of an $(n,a,d)$ upcycle divides $\gcd(a^{n-d},n)$ \cite[Theorem~8.2]{FGKMM}, quoting \cite{GGH18}; every nontrivial upcycle has frame period at least $4$ \cite[Corollary~8.13]{FGKMM}; a nontrivial upcycle with frame period $m\in\{4,5\}$ has diamondicity $n/m$ \cite[Corollary~8.14]{FGKMM}; if the frame is $p^s$ for a word $p$, then $d\le(D(n/s)-1)s$ \cite[Lemma~8.9]{FGKMM}; in a nontrivial upcycle the frame of the window that covers a constant word is not curtained \cite[Theorem~8.4]{FGKMM}; from an $(n,a,d)$ upcycle one can construct an $(n,ak,d)$ upcycle for every $k\ge1$ \cite[Corollary~5.2]{FGKMM}, with no divisibility hypothesis; and $d<n-\sqrt{n-7/4}-1/2$ for every upcycle, a bound of Goeckner et al.\ quoted in \cite[Remark~8.12]{FGKMM}. The values of $D$ are tabulated for $n\le39$ in \cite[Table~3]{FGKMM}.
-
-\paragraph{Periods of digraphs.} For a strongly connected finite digraph $G$ with at least one edge, the \emph{period} is the greatest common divisor of the lengths of its closed walks. We use two standard facts and include their short proofs.
-
-\begin{lemma}\label{lem:period}
-Let $G$ be strongly connected with period $q$. (i) There is $h:V(G)\to\Z_q$ with $h(y)=h(x)+1$ for every edge $x\to y$, and $h$ takes every value. (ii) There is $N_0$ such that for all vertices $x,y$ and every $N\ge N_0$ with $N\equiv h(y)-h(x)\pmod q$ there is a walk of length $N$ from $x$ to $y$.
-\end{lemma}
-
-\begin{proof}
-(i) Fix $x_0$ and let $h(x)$ be the length modulo $q$ of a walk from $x_0$ to $x$. Two such walks of lengths $\ell,\ell'$, followed by one walk back of length $\ell''$, give closed walks of lengths $\ell+\ell''$ and $\ell'+\ell''$, both divisible by $q$; so $h$ is well defined, and it increases by $1$ along every edge. Walks from $x_0$ of lengths $0,1,\dots,q-1$ show that every value is taken. (ii) The lengths of closed walks through a fixed vertex $z$ form an additive semigroup $S$. Every closed walk $C$ at a vertex $x$ gives, together with walks $z\to x\to z$, two elements of $S$ that differ by $|C|$; hence $\gcd S$ divides the period, and so equals it. A subsemigroup of $q\Z_{\ge0}$ with greatest common divisor $q$ contains all large multiples of $q$. For $x,y$ take walks $x\to z$ and $z\to y$ and insert closed walks at $z$; since there are finitely many pairs, one $N_0$ serves all.
-\end{proof}
-
-\section{Lifting the cycle \texorpdfstring{$(\D100\D011)$}{(*100*011)}}\label{sec:lift}
-
-Throughout this section and the next, $a=2$, $d\ge2$ and $n=4d$. A partial word $P=P_0\cdots P_{4d-1}$ has four \emph{columns}: column $k\in\{0,1,2,3\}$ is the word $P_kP_{k+4}\cdots P_{k+4(d-1)}$ of length $d$. A \emph{pattern of type $c$} is a partial word whose wildcards are exactly the places $j\equiv c\pmod4$; it is determined by $c$ and its three letter columns $x^{(k)}\in\{0,1\}^d$, $k\ne c$. The window at $i$ of a cyclic word with wildcards exactly at the positions $0\bmod4$ is a pattern of type $(-i)\bmod4$. Words in $\{0,1\}^d$ are written $x=x_1x_2\cdots x_d$; for $v\in\{0,1\}^{d-1}$ and $s\in\{0,1\}$, $sv$ and $vs$ denote concatenations.
-
-Let $B=B_0B_1\cdots B_7=\D100\D011$, read cyclically. Its eight windows of length $4$ are
-\[
-\D100,\ 100\D,\ 00\D0,\ 0\D01,\ \D011,\ 011\D,\ 11\D1,\ 1\D10,
-\]
-and they cover the sixteen words of $\{0,1\}^4$ once each, so $B$ is a $(4,2,1)$ upcycle, the one of \cite[Example~8.5]{FGKMM} up to reversal and rotation. We use two further properties: (B1) the eight cyclic factors of length $3$ of $B$ are distinct; (B2) $B_{q+4}=1-B_q$ for $q\notin\{0,4\}$.
-
-\begin{definition}\label{def:lift}
-Let $\varphi:\{0,1\}^d\to\{0,1\}$. The \emph{image} of a pattern $P$ of type $c$ is the partial word $\varphi(P)=y_0y_1y_2y_3$ with $y_c=\D$ and $y_k=\varphi(x^{(k)})$ for $k\ne c$. The \emph{lift} $\cW(\varphi)$ is the set of patterns whose image is a window of $B$. The \emph{overlap graph} $\cO(\varphi)$ is the digraph whose edges are the patterns $P\in\cW(\varphi)$, $P$ going from $P_0\cdots P_{4d-2}$ to $P_1\cdots P_{4d-1}$, and whose vertices are the endpoints of these edges. The \emph{shift graph} $G_\varphi$ has vertex set $\{0,1\}^d$ and an edge $x\to x_2\cdots x_ds$ ($s\in\{0,1\}$) whenever $\varphi(x_2\cdots x_ds)\ne\varphi(x)$.
-\end{definition}
-
-The condition that governs balance is
-\[
-\cond\qquad \varphi(0v)+\varphi(1v)+\varphi(v0)+\varphi(v1)=2\quad\text{for every }v\in\{0,1\}^{d-1}\text{ (sum in }\Z).
-\]
-
-\begin{lemma}\label{lem:cover}
-For every $\varphi$, every word of $\{0,1\}^{4d}$ is covered by exactly one pattern of $\cW(\varphi)$, and $|\cW(\varphi)|=2^{3d}$.
-\end{lemma}
-
-\begin{proof}
-Let $w$ have columns $w^{(0)},\dots,w^{(3)}$ and put $y=\varphi(w^{(0)})\cdots\varphi(w^{(3)})\in\{0,1\}^4$. A pattern of type $c$ covers $w$ if and only if its letter columns are $w^{(k)}$, $k\ne c$, and then its image is $y$ with $y_c$ replaced by $\D$, a partial word that covers $y$. So the patterns of $\cW(\varphi)$ that cover $w$ correspond bijectively to the windows of $B$ that cover $y$, and there is exactly one. Each pattern covers $2^d$ words, so $|\cW(\varphi)|\cdot2^d=2^{4d}$.
-\end{proof}
-
-\begin{lemma}\label{lem:euler}
-If $\cO(\varphi)$ has a closed trail $P^0,P^1,\dots,P^{M-1}$ that uses every edge exactly once, then the cyclic word $u$ with $u_t=P^t_0$ $(0\le t<M)$, rotated suitably, is a $(4d,2,d)$ upcycle whose wildcards are exactly the positions $0\bmod4$ and whose windows are the patterns of $\cW(\varphi)$.
-\end{lemma}
-
-\begin{proof}
-Consecutive edges satisfy $P^t_{j}=P^{t+1}_{j-1}$ for $1\le j\le4d-1$, so $P^t_j=P^{t+j}_0=u_{t+j}$ by induction on $j$: the window of $u$ at $t$ is $P^t$. If $P^t$ has type $c$, then $P^{t+1}_j=P^t_{j+1}$ shows that $P^{t+1}$ has type $c-1$; since $M=2^{3d}$ is divisible by $4$, the types are consistent around the cycle, and $u_t=\D$ if and only if $P^t$ has type $0$, that is, for $t$ in one residue class modulo $4$. The windows of $u$ are the $M$ distinct patterns of $\cW(\varphi)$, so by Lemma~\ref{lem:cover} no word is covered twice and $u$ is an upcycle.
-\end{proof}
-
-A balanced digraph (in-degree equal to out-degree at every vertex) all of whose edges lie in one weakly connected component has an Euler circuit; such a digraph is then strongly connected. This is the criterion of \cite[Section~2]{He26} in our setting. The first part of Lemma~\ref{lem:balance} and Lemma~\ref{lem:fourstep} extend the arguments of \cite[Sections~4.2 and~4.3]{He26} from the half-sum bit to an arbitrary $\varphi$.
-
-\begin{lemma}\label{lem:balance}
-If $\varphi$ satisfies \cond, then $\cO(\varphi)$ is balanced. Conversely, if $\varphi$ is not constant and $\cO(\varphi)$ is balanced, then $\varphi$ satisfies \cond.
-\end{lemma}
-
-\begin{proof}
-Let $V=V_0\cdots V_{4d-2}$ be a partial word. Write $R_k$ for its column $k$ ($V_kV_{k+4}\cdots$), of length $d$ for $k=0,1,2$ and of length $d-1$ for $k=3$. An out-edge at $V$ is a pattern $Vs$, with columns $(R_0,R_1,R_2,R_3s)$; an in-edge is a pattern $sV$, with columns $(sR_3,R_0,R_1,R_2)$. If the wildcards of $V$ are not exactly the places of one residue class $e$ modulo $4$, there is no edge at $V$; out-edges at $V$ have type $e$ and in-edges type $e+1$.
-
-If $e=3$, then $R_3=\D^{d-1}$ (nonempty since $d\ge2$), the only candidate edges are $V\D$ and $\D V$, and they lie in $\cW(\varphi)$ if and only if $(\varphi(R_0),\varphi(R_1),\varphi(R_2))$ is the letter triple of a type-$3$ window of $B$, respectively of a type-$0$ window; both sets of triples are $\{100,011\}$, so the two degrees agree.
-
-If $e\in\{0,1,2\}$, let $\tau=\tau_0\tau_1\tau_2$ with $\tau_e=\D$ and $\tau_k=\varphi(R_k)$ otherwise, and let $v=R_3\in\{0,1\}^{d-1}$. The edge $Vs$ is in $\cW(\varphi)$ if and only if $\tau\,\varphi(vs)$ is a window of $B$, and $sV$ if and only if $\varphi(sv)\,\tau$ is a window of $B$. If $\tau$ is not a factor of $B$, both degrees are $0$. Otherwise, by (B1), $\tau=B_pB_{p+1}B_{p+2}$ for a unique $p$, the only window of $B$ beginning with $\tau$ is $B_p\cdots B_{p+3}$ and the only one ending with $\tau$ is $B_{p-1}\cdots B_{p+2}$. Since $\tau$ contains the wildcard $B_{p+e}$ and $p+3\equiv p-1\not\equiv p+e\pmod 4$, both $B_{p+3}$ and $B_{p-1}$ are letters, and $B_{p-1}=1-B_{p+3}$ by (B2). With $\beta=B_{p+3}$,
-\[
-\deg^+(V)=\#\{s:\varphi(vs)=\beta\},\qquad\deg^-(V)=\#\{s:\varphi(sv)=1-\beta\}.
-\]
-For $\beta=1$ these are $\varphi(v0)+\varphi(v1)$ and $2-\varphi(0v)-\varphi(1v)$; for $\beta=0$ they are $2-\varphi(v0)-\varphi(v1)$ and $\varphi(0v)+\varphi(1v)$. In both cases equality is \cond\ at $v$. This proves the first statement.
-
-For the converse let $v\in\{0,1\}^{d-1}$. Since $\varphi$ is not constant, there are columns $R_1,R_2$ with $\varphi(R_1)=1$, $\varphi(R_2)=0$; let $V$ have $R_0=\D^d$, these columns, and $R_3=v$. Then $\tau=\D10=B_0B_1B_2$, $\beta=B_3=0$, and the computation above shows that balance at $V$ is \cond\ at $v$.
-\end{proof}
-
-\begin{remark}\label{rem:balanced}
-Summing \cond\ over $v$ counts every value $\varphi(x)$ twice, once as $\varphi(0v)$ or $\varphi(1v)$ and once as $\varphi(v0)$ or $\varphi(v1)$; so \cond\ implies $|\varphi^{-1}(1)|=2^{d-1}$. Every edge of $G_\varphi$ changes the value of $\varphi$, so $G_\varphi$ is bipartite and its period, when it is strongly connected, is even.
-\end{remark}
-
-The connection between $\cO(\varphi)$ and $G_\varphi$ goes through the patterns of type $0$. Let $T=\{100,011\}$, the letter triples of the type-$0$ windows $\D100$ and $\D011$ of $B$, and let $H=\{(x^{(1)},x^{(2)},x^{(3)}):(\varphi(x^{(1)}),\varphi(x^{(2)}),\varphi(x^{(3)}))\in T\}$; the type-$0$ patterns of $\cW(\varphi)$ are exactly the patterns with letter columns in $H$. An \emph{edge walk} of length $\ell$ in $\cO(\varphi)$ is a sequence of edges $E^0,\dots,E^\ell$ in which the head of $E^t$ is the tail of $E^{t+1}$.
-
-\begin{lemma}\label{lem:fourstep}
-Let $P,Q$ be patterns of type $0$ in $\cW(\varphi)$ with letter columns $(x^{(1)},x^{(2)},x^{(3)})$ and $(y^{(1)},y^{(2)},y^{(3)})$. There is an edge walk $P=E^0,E^1,\dots,E^4=Q$ in $\cO(\varphi)$ if and only if $x^{(k)}\to y^{(k)}$ is an edge of $G_\varphi$ for $k=1,2,3$; the walk is then unique.
-\end{lemma}
-
-\begin{proof}
-An edge walk $E^0,\dots,E^4$ is the same as a partial word $z=z_0\cdots z_{4d+3}$ whose windows of length $4d$ at $0,\dots,4$ are $E^0,\dots,E^4$ and lie in $\cW(\varphi)$. If $E^0$ has type $0$, then $z_j=\D$ exactly for $j\equiv0\pmod4$. For $k=1,2,3$ the \emph{track} $z_kz_{k+4}\cdots z_{k+4d}$ has $d+1$ letters; its first $d$ form the column $x^{(k)}$ of $E^0$ and its last $d$ the column $y^{(k)}$ of $E^4$, so $y^{(k)}=x^{(k)}_2\cdots x^{(k)}_d s_k$. Place $i$ of $E^j$ is position $j+i$ of $z$; its column consists of the first $d$ entries of track $j+i$ if $j+i\le3$ and of the last $d$ entries of track $j+i-4$ if $j+i\ge5$, and it is a wildcard column if $j+i\in\{0,4\}$. Hence the image of $E^j$ is $Y_jY_{j+1}Y_{j+2}Y_{j+3}$, where
-\[
-Y=\D\,\varphi(x^{(1)})\,\varphi(x^{(2)})\,\varphi(x^{(3)})\,\D\,\varphi(y^{(1)})\,\varphi(y^{(2)})\,\varphi(y^{(3)}).
-\]
-Consecutive windows $Y_j\cdots Y_{j+3}$ and $Y_{j+1}\cdots Y_{j+4}$ overlap in three symbols; by (B1), if both are windows of $B$ they are consecutive windows of $B$. So all five images are windows of $B$ if and only if $Y=B_p\cdots B_{p+7}$ with $p\in\{0,4\}$, that is, if and only if $(\varphi(x^{(k)}))_k\in T$ and, by (B2), $\varphi(y^{(k)})=1-\varphi(x^{(k)})$ for each $k$. Given the first condition (which holds as $P\in\cW(\varphi)$), the second says exactly that each $x^{(k)}\to y^{(k)}$ is an edge of $G_\varphi$. Conversely, if the three edges exist, the word $z$ built from $P$ and the three appended letters $s_k$ gives the walk; it is determined by $P$ and $Q$.
-\end{proof}
-
-\begin{lemma}\label{lem:connect}
-Let $\varphi$ be non-constant and satisfy \cond. Then $\cO(\varphi)$ is connected if and only if $G_\varphi$ is strongly connected with period $2$.
-\end{lemma}
-
-\begin{proof}
-Suppose $G_\varphi$ is strongly connected with period $2$, and take $N_0$ and $h$ as in Lemma~\ref{lem:period}; since every edge changes $\varphi$, $h(y)-h(x)\equiv\varphi(y)-\varphi(x)\pmod2$. Let $P,Q$ be type-$0$ edges with columns $x,y\in H$. If $x$ and $y$ have the same image in $T$, then $\varphi(x^{(k)})+\varphi(y^{(k)})$ is even for $k=1,2,3$; otherwise it is odd for all three. So there is $N\ge N_0$ and, for each $k$, a walk of length $N$ from $x^{(k)}$ to $y^{(k)}$ in $G_\varphi$. Running the three walks simultaneously gives a sequence $x=\xi^0,\xi^1,\dots,\xi^N=y$ of triples in which each coordinate makes an edge of $G_\varphi$; as $T$ is closed under complementing all three bits, every $\xi^t$ lies in $H$, and by Lemma~\ref{lem:fourstep} consecutive triples are joined by edge walks of length $4$. Hence any type-$0$ edge can be followed, by an edge walk, by any other. By Lemma~\ref{lem:balance} every vertex of $\cO(\varphi)$ has positive in- and out-degree; following out-edges from any edge $E$ of type $c$ one meets an edge of type $0$ after $c$ steps, and following in-edges one meets one after $4-c$ steps. So $\cO(\varphi)$ is strongly connected.
-
-Conversely, suppose $\cO(\varphi)$ is connected. It is balanced, hence strongly connected. Along an edge walk the type decreases by $1$ at each step, so an edge walk between type-$0$ edges splits into blocks of length $4$, and by Lemma~\ref{lem:fourstep} it induces walks in $G_\varphi$ in all three coordinates simultaneously. For any $x\in\{0,1\}^d$ there is a triple in $H$ with first coordinate $x$ (choose the other two with prescribed values, possible as $\varphi$ is not constant); so $G_\varphi$ is strongly connected. Let $q$ be its period, even by Remark~\ref{rem:balanced}, and $h$ as in Lemma~\ref{lem:period}. The pair $(h(x^{(2)})-h(x^{(1)}),\,h(x^{(3)})-h(x^{(1)}))\in\Z_q^2$ is preserved by simultaneous steps, hence constant on $H$. If $q\ge4$, choose $x^{(1)}$ with $\varphi(x^{(1)})=1$ and $x^{(2)},x^{(2)\prime},x^{(3)}$ with value $0$ and $h(x^{(2)\prime})=h(x^{(2)})+2$; such vertices exist because $h$ takes every value and $h\equiv\varphi+\text{const}\pmod2$. The triples $(x^{(1)},x^{(2)},x^{(3)})$ and $(x^{(1)},x^{(2)\prime},x^{(3)})$ lie in $H$ and have different invariants, a contradiction. So $q=2$.
-\end{proof}
-
-Call $\varphi$ \emph{admissible} if it satisfies \cond\ and $G_\varphi$ is strongly connected with period $2$; an admissible $\varphi$ is not constant, since a constant function has no edges in $G_\varphi$.
-
-\begin{theorem}\label{thm:lift}
-Let $d\ge2$ and let $\varphi:\{0,1\}^d\to\{0,1\}$ be non-constant. The overlap graph $\cO(\varphi)$ is balanced if and only if $\varphi$ satisfies \cond, and it is then connected if and only if $G_\varphi$ is strongly connected with period $2$. If $\varphi$ is admissible, an Euler circuit of $\cO(\varphi)$ spells a binary $(4d,2,d)$ upcycle whose wildcards are exactly the positions $0\bmod4$ and whose set of windows is $\cW(\varphi)$.
-\end{theorem}
-
-\begin{proof}
-Lemmas~\ref{lem:balance} and~\ref{lem:connect} give the two equivalences; a balanced connected digraph has an Euler circuit, and Lemma~\ref{lem:euler} turns it into an upcycle.
-\end{proof}
-
-The same arguments apply to the other three $(4,2,1)$ upcycles with wildcards at $0\bmod4$, namely $\D011\D100$, $\D110\D001$ and $\D001\D110$: each satisfies (B1) and (B2), its type-$0$ and type-$3$ windows have the same set of letter triples, $\{100,011\}$ or $\{110,001\}$, and this set is closed under complementing all three bits. We do not know whether every binary upcycle of frame period $4$ is the lift of one of them (Section~\ref{sec:open}).
-
-\section{Admissible functions from the complemented cycling register}\label{sec:register}
-
-Let $\Pi:\{0,1\}^d\to\{0,1\}^d$ be the complemented cycling register, $\Pi(x_1x_2\cdots x_d)=x_2\cdots x_d\bar x_1$, where $\bar s=1-s$. It is a bijection, $\Pi^d(x)=\bar x$ (bitwise complement) and $\Pi^{2d}$ is the identity. The orbit of $x$ consists of the windows of length $d$ of the bi-infinite word $\cdots x\bar x x\bar x\cdots$, in order: $\Pi^i(x)$ is the window starting $i$ places after the start of $x$.
-
-\begin{lemma}\label{lem:cycles}
-Every cycle of $\Pi$ has even length.
-\end{lemma}
-
-\begin{proof}
-A cycle length $\ell$ divides $2d$; if $\ell$ were odd it would divide $d$, and then $\bar x=\Pi^d(x)=x$, which is impossible.
-\end{proof}
-
-Call $\varphi$ \emph{$\Pi$-alternating} if $\varphi(\Pi x)=1-\varphi(x)$ for all $x$. By Lemma~\ref{lem:cycles} such functions exist: on each cycle $C$, choose a start $x_C$ and an offset $o_C\in\{0,1\}$ and put $\varphi(\Pi^ix_C)=o_C+i\bmod2$. For $v\in\{0,1\}^{d-1}$ we say that $v$ is a \emph{join} of $\varphi$ if $\varphi(0v)=\varphi(1v)$.
-
-\begin{lemma}\label{lem:alt}
-Let $\varphi$ be $\Pi$-alternating. Then $\varphi$ satisfies \cond. The edges of $G_\varphi$ are the edges $x\to\Pi x$ for all $x$, and the edges $0v\to v0$ and $1v\to v1$ for every join $v$.
-\end{lemma}
-
-\begin{proof}
-Since $\Pi(0v)=v1$ and $\Pi(1v)=v0$, we have $\varphi(v1)=1-\varphi(0v)$ and $\varphi(v0)=1-\varphi(1v)$, which gives \cond. The two shift successors of $x=sv$ are $v\bar s=\Pi x$, always joined to $x$ since $\varphi$ changes, and $vs=\Pi(\bar sv)$, with $\varphi(vs)=1-\varphi(\bar sv)$; so $x\to vs$ is an edge if and only if $\varphi(\bar sv)=\varphi(sv)$, that is, if and only if $v$ is a join.
-\end{proof}
-
-The edge $0v\to v0$ goes from the cycle of $0v$ to the cycle of $v0=\Pi(1v)$, which is the cycle of $1v$, and $1v\to v1$ goes back. Let $\Gamma_d$ be the multigraph whose vertices are the cycles of $\Pi$, with one edge $\{C(0v),C(1v)\}$ for every $v\in\{0,1\}^{d-1}$ such that $0v$ and $1v$ lie on different cycles $C(0v)\ne C(1v)$.
-
-\begin{lemma}\label{lem:Gamma}
-For $d\ge2$ the multigraph $\Gamma_d$ is connected.
-\end{lemma}
-
-\begin{proof}
-Suppose the cycles split into two nonempty classes with no edge of $\Gamma_d$ between them. For every $v\in\{0,1\}^{d-1}$ the words $0v,1v$ lie in one class, and so do $v1=\Pi(0v)$ and $v0=\Pi(1v)$; call it the class of $v$. If $w\in\{0,1\}^d$ is written $w=sv=v's'$, then $v$ and $v'$ both have the class of $w$. Since the de Bruijn graph on $\{0,1\}^{d-1}$ is connected, all words of length $d-1$, and hence all words of length $d$, lie in one class, a contradiction.
-\end{proof}
-
-\begin{lemma}\label{lem:tree}
-Let $\mathcal T$ be a spanning tree of $\Gamma_d$. There is a $\Pi$-alternating $\varphi$ for which every $v$ labelling an edge of $\mathcal T$ is a join; any such $\varphi$ is admissible except possibly for the period, and $G_\varphi$ is strongly connected.
-\end{lemma}
-
-\begin{proof}
-With $\varphi(\Pi^ix_C)=o_C+i$, the join condition at the label $v$ of a tree edge between $C=C(0v)$ and $C'=C(1v)$ is the linear equation $o_C+o_{C'}=i+i'\pmod2$, where $0v=\Pi^ix_C$ and $1v=\Pi^{i'}x_{C'}$. Fixing the offset of a root cycle, the equations along the tree have a unique solution. By Lemma~\ref{lem:alt} each cycle of $\Pi$ is a directed cycle of $G_\varphi$, and each tree edge gives edges of $G_\varphi$ in both directions between its two cycles; so $G_\varphi$ is strongly connected. Condition \cond\ holds by Lemma~\ref{lem:alt}.
-\end{proof}
-
-\begin{lemma}\label{lem:odd}
-If $d\ge3$ is odd, every strongly connected $G_\varphi$ with $\varphi$ $\Pi$-alternating has period $2$.
-\end{lemma}
-
-\begin{proof}
-Let $x=0101\cdots0$ (length $d$). Then $\Pi x=1010\cdots1$ and $\Pi^2x=x$, a closed walk of length $2$ in $G_\varphi$; all closed walks are even by Remark~\ref{rem:balanced}.
-\end{proof}
-
-For even $d$ we add one edge to the tree. Let $C_1=C(0^d)$ and $C_2=C(0^{d-2}10)$, and let $v=10^{d-2}$ and $v'=1^{d-2}0$.
-
-\begin{lemma}\label{lem:even}
-Let $d\ge4$ be even. The cycles $C_1$ and $C_2$ are distinct and both have length $2d$, and both $v$ and $v'$ label edges of $\Gamma_d$ between them. For every $\Pi$-alternating $\varphi$, $v$ is a join if and only if $v'$ is a join, and if $v$ is a join and $G_\varphi$ is strongly connected, then $G_\varphi$ has period $2$.
-\end{lemma}
-
-\begin{proof}
-$C_1$ consists of the windows of the cyclic word $X_1=0^d1^d$, and $C_2$ of those of $X_2=0^{d-2}10\,1^{d-2}01$ (the word $x\bar x$ for $x=0^{d-2}10$). Both cyclic words are primitive: $X_1$ clearly, and $X_2$ because its run $0^{d-2}$ is its only run of zeros of length $d-2\ge2$. A window of length $d$ determines its antiperiodic extension, so each cycle has $2d$ distinct elements; $C_1\ne C_2$ since $X_2$ has no run $0^d$. Number the positions of $X_1$ and $X_2$ from $0$. Then
-\begin{align*}
-&1v=110^{d-2}\text{ at }2d-2\text{ and }1v'=1^{d-1}0\text{ at }d+1\text{ in }X_1,\\
-&0v=010^{d-2}\text{ at }2d-2\text{ and }0v'=01^{d-2}0\text{ at }d-1\text{ in }X_2.
-\end{align*}
-So $v$ and $v'$ label edges of $\Gamma_d$ between $C_1$ and $C_2$. Write $\varphi(\text{position }i\text{ of }X_j)=c_j+i\bmod2$. The join at $v$ reads $c_1+2d-2=c_2+2d-2$ and the join at $v'$ reads $c_1+d+1=c_2+d-1$; both say $c_1=c_2$. If they hold, $G_\varphi$ contains the closed walk that goes from $0v$ along the join edge to $v0=10^{d-1}$ (position $2d-1$ of $X_1$), along $C_1$ for $d+2$ steps to $1v'$ (position $d+1$), along the join edge to $v'1=\Pi(0v')$ (position $d$ of $X_2$), and along $C_2$ for $d-2$ steps back to $0v$ (position $2d-2$). Its length is $2d+2$, the cycle $C_1$ gives a closed walk of length $2d$, and $\gcd(2d,2d+2)=2$.
-\end{proof}
-
-\begin{proposition}\label{prop:phi}
-An admissible function on $\{0,1\}^d$ exists for $d=1$ and every $d\ge3$, and does not exist for $d=2$.
-\end{proposition}
-
-\begin{proof}
-For $d=1$ take $\varphi(x)=x$: condition \cond\ reads $2(\varphi(0)+\varphi(1))=2$, and $G_\varphi$ is the $2$-cycle $0\leftrightarrow1$; Section~\ref{sec:lift} assumes $d\ge2$, but its definitions apply verbatim for $d=1$, and then $\cW(\varphi)$ is the set of windows of $B$. For odd $d\ge3$ use Lemmas~\ref{lem:Gamma}, \ref{lem:tree} and~\ref{lem:odd}. For even $d\ge4$ choose a spanning tree of $\Gamma_d$ that contains the edge labelled $v$ (a single edge that is not a loop extends to a spanning tree) and use Lemmas~\ref{lem:tree} and~\ref{lem:even}. For $d=2$, \cond\ at $v=0$ and $v=1$ reads $2\varphi(00)+\varphi(01)+\varphi(10)=2$ and $2\varphi(11)+\varphi(01)+\varphi(10)=2$; so $\varphi(01)=\varphi(10)$ and $\varphi$ is $1001$ or $0110$ (values at $00,01,10,11$). In both cases $G_\varphi$ is the single cycle $00\to01\to11\to10\to00$, of period $4$.
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{thm:A}]
-Proposition~\ref{prop:phi} and Theorem~\ref{thm:lift}.
-\end{proof}
-
-\begin{proof}[Proof of Corollary~\ref{cor:period4}]
-Let $u$ be a nontrivial binary upcycle of frame period $4$ and window length $n$. By \cite[Theorem~8.2]{FGKMM} the frame period divides $n$, so $4\mid n$, and by \cite[Corollary~8.14]{FGKMM} its diamondicity is $n/4$. For $n=8$ this gives $d=2$, excluded by Theorem~\ref{thm:C}. Conversely, for $n=4$ the cycle $B$ has frame period $4$, and for $n=4d$ with $d\ge3$ the upcycle of Theorem~\ref{thm:A} has its wildcards exactly at the positions $0\bmod4$, so its frame period is $4$.
-\end{proof}
-
-\begin{proof}[Proof of Corollary~\ref{cor:mult}]
-Apply \cite[Corollary~5.2]{FGKMM} to the upcycle of Theorem~\ref{thm:A}.
-\end{proof}
-
-\begin{remark}\label{rem:parity}
-The parity function $\varphi(x)=x_1+\cdots+x_d\bmod2$ is $\Pi$-alternating and has no join, since $\varphi(0v)\ne\varphi(1v)$ for every $v$. By Lemma~\ref{lem:alt}, $G_\varphi$ is the permutation $\Pi$ itself: for $d\ge3$ it is not strongly connected, as $C(0^d)$ has only $2d<2^d$ elements, and for $d=2$ it is a single cycle of period $4$. This is the column bit of \cite[Section~4.1]{He26} at $a=2$, with the base cycle $001\D110\D$, the reversal of a rotation of $B$ and a rotation of $\D001\D110$. This cycle satisfies (B1) and (B2), and its set of letter triples $\{001,110\}$ is closed under complementing all three bits, so Lemma~\ref{lem:connect} applies to it as to $B$: the corresponding overlap graph is disconnected for every $d\ge2$. The construction of Lemma~\ref{lem:tree} differs from the parity function by the joins: in each tree edge one of the two cycles has its colouring shifted.
-\end{remark}
-
-\begin{example}\label{ex:12}
-For $d=3$ the register has the cycles $C(000)=(000,001,011,111,110,100)$ and $C(010)=(010,101)$, and $\Gamma_3$ has two parallel edges, labelled $01$ and $10$ (Figure~\ref{fig:d3}). Taking both offsets equal to $1$ makes $01$ and $10$ joins and gives
-\[
-\begin{array}{c|cccccccc}
-x&000&001&010&011&100&101&110&111\\\hline
-\varphi(x)&1&0&1&1&0&0&1&0
-\end{array}
-\]
-(with offsets $0,0$ one obtains the complement; with unequal offsets one obtains the parity function or its complement). The following cyclic word $u$ of length $512$ is a $(12,2,3)$ upcycle, and its set of windows is $\cW(\varphi)$. Every block of four symbols has the form $\D x_1x_2x_3$; we list the $128$ triples $x_1x_2x_3$ in order, so that $u=\D100\D000\D000\D011\D100\cdots\D111$:
-\begin{center}
-\texttt{100 000 000 011 100 000 100 011 000 000 100 111 100 001 000 010}\\
-\texttt{100 001 001 011 100 001 100 010 000 001 100 110 100 001 101 011}\\
-\texttt{000 001 101 111 100 010 010 011 100 010 100 101 100 010 110 011}\\
-\texttt{000 010 110 111 100 011 001 001 100 011 010 010 100 011 011 011}\\
-\texttt{100 011 100 100 100 011 101 001 000 011 101 101 100 011 110 010}\\
-\texttt{000 011 110 110 100 011 111 011 100 101 101 011 100 110 110 011}\\
-\texttt{100 111 101 001 100 111 110 011 001 011 110 011 101 011 110 111}\\
-\texttt{101 011 010 011 101 111 110 010 100 111 111 011 000 011 111 111}
-\end{center}
-For instance, the window at position $0$ is $\D100\D000\D000$, a pattern of type $0$ with columns $x^{(1)}=u_1u_5u_9=100$, $x^{(2)}=u_2u_6u_{10}=000$ and $x^{(3)}=u_3u_7u_{11}=000$, and its image is $\D\,\varphi(100)\,\varphi(000)\,\varphi(000)=\D011$, a window of $B$. The window at position $4$ has columns $000,001,001$ and image $\D100$. Its windows, in order, form an Euler circuit of $\cO(\varphi)$; Section~\ref{sec:cert} records how the word was checked against the definition.
-\end{example}
-
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[>=stealth,every node/.style={font=\small}]
-\foreach \w/\ang/\ph in {000/90/1,001/30/0,011/-30/1,111/-90/0,110/-150/1,100/150/0}{\node[draw,rounded corners,inner sep=2pt] (a\w) at (\ang:2.6) {$\mathtt{\w}\,{:}\,\ph$};}
-\draw[->] (a000)--(a001); \draw[->] (a001)--(a011); \draw[->] (a011)--(a111); \draw[->] (a111)--(a110); \draw[->] (a110)--(a100); \draw[->] (a100)--(a000);
-\node[draw,rounded corners,inner sep=2pt] (b010) at (0,0.75) {$\mathtt{010}\,{:}\,1$};
-\node[draw,rounded corners,inner sep=2pt] (b101) at (0,-0.75) {$\mathtt{101}\,{:}\,0$};
-\draw[->] (b010) to[bend left=30] (b101); \draw[->] (b101) to[bend left=30] (b010);
-\draw[->,dashed] (a001)--(b010);
-\draw[->,dashed] (b101)--(a011);
-\draw[->,dashed] (b010)--(a100);
-\draw[->,dashed] (a110)--(b101);
-\end{tikzpicture}
-\caption{The shift graph $G_\varphi$ for the function $\varphi$ of Example~\ref{ex:12} ($d=3$); each vertex is labelled $x:\varphi(x)$. Solid arrows are the edges $x\to\Pi x$ along the two cycles of the register; dashed arrows are the join edges $0v\to v0$ and $1v\to v1$ for the joins $v=01$ ($001\to010$, $101\to011$) and $v=10$ ($010\to100$, $110\to101$). The $2$-cycle $010\leftrightarrow101$ gives period $2$.}\label{fig:d3}
-\end{figure}
-
-\begin{example}\label{ex:d4}
-For $d=4$ the register has exactly the two cycles $C_1$ and $C_2$ of Lemma~\ref{lem:even}, each of length $8$:
-\[
-\begin{array}{c|cccccccc}
-\text{position}&0&1&2&3&4&5&6&7\\\hline
-C_1&0000&0001&0011&0111&1111&1110&1100&1000\\
-C_2&0010&0101&1011&0110&1101&1010&0100&1001
-\end{array}
-\]
-and $\Gamma_4$ has four parallel edges, labelled $001$, $011$, $100=v$ and $110=v'$. The spanning tree is one edge; choosing the edge $v$ and $c_1=c_2=1$ gives $\varphi(x)=1+(\text{position of }x)\bmod2$, whose truth table in the order $0000,0001,\dots,1111$ is $1011100000011101$. All four labels are joins, $G_\varphi$ is strongly connected with period $2$, and the lift is a $(16,2,4)$ upcycle of length $4096$.
-\end{example}
+We use the following results of Fillmore et al.: the frame period $m$ of an $(n,a,d)$ upcycle divides $\gcd(a^{n-d},n)$ \cite[Theorem~8.2]{FGKMM}, quoting \cite{GGH18}; every nontrivial upcycle has frame period at least $4$ \cite[Corollary~8.13]{FGKMM}; if the frame is $p^s$ for a word $p$, then $d\le(D(n/s)-1)s$ \cite[Lemma~8.9]{FGKMM}; in a nontrivial upcycle the frame of the window that covers a constant word is not curtained \cite[Theorem~8.4]{FGKMM}; from an $(n,a,d)$ upcycle one can construct an $(n,ak,d)$ upcycle for every $k\ge1$ \cite[Corollary~5.2]{FGKMM}, with no divisibility hypothesis; and $d<n-\sqrt{n-7/4}-1/2$ for every upcycle, a bound of Goeckner et al.\ quoted in \cite[Remark~8.12]{FGKMM}. The values of $D$ are tabulated for $n\le39$ in \cite[Table~3]{FGKMM}.
 
 \section{The anchored case tree}\label{sec:tree}
 
@@ -429,28 +168,30 @@ The first filled position, $7\equiv0$, receives a letter. If it is $0$, the wind
 
 \paragraph{Relation to Fillmore et al.} If the anchor frame is $k$-curtained, the anchor and the window $k$ places to its right (or left) cover a common word, by the construction in the proof of \cite[Theorem~8.4]{FGKMM}; in the tree this is a conflict between the anchor and that window, whatever letters have been filled in. In the computed trees the conflict test alone closes exactly the frames $F$ whose anchor is curtained (checked up to span $3n$ for $(6,2)$, $(7,3)$, $(8,3)$, $(9,4)$ and $(10,5)$), so the tree re-proves the corresponding cases of \cite[Theorem~8.4, Lemma~8.9, Corollaries~8.13 and~8.14]{FGKMM}. The remaining frames, those with an uncurtained anchor, number $4$, $2$, $12$, $8$, $40$, $4$, $38$, $30$ for the eight pairs of Theorem~\ref{thm:B}; for them the dead-word test is needed.
 
-\section{Layer conditions and computer-assisted cases}\label{sec:layers}
+\section{The cases \texorpdfstring{$(9,3,3)$ and $(5,5,1)$}{(9,3,3) and (5,5,1)}}\label{sec:layers}
 
-\paragraph{One wildcard per window.} Let $u$ be an $(n,a,1)$ upcycle. Its wildcards form one residue class modulo $n$, and since $u$ is $L$-periodic with $L=a^{n-1}$, the class is well defined modulo $L$ only if $n\mid L$. For $0\le k\le n-1$ let $F_k\subseteq A^{n-1}$ be the set of letter words (the window with its wildcard deleted) of the windows whose wildcard is at place $k$, and for $w\in A^n$ let $\delta_k(w)$ be $w$ with the letter at place $k$ deleted.
+\paragraph{One wildcard per window.} Let $u$ be an $(n,a,1)$ upcycle. Its wildcards form one residue class modulo $n$, and this class is invariant under translation by $L=a^{n-1}$, so $n\mid L$. For $0\le k\le n-1$ let $F_k\subseteq A^{n-1}$ be the set of letter words (the window with its wildcard deleted) of the windows whose wildcard is at place $k$, and for $w\in A^n$ let $\delta_k(w)$ be $w$ with the letter at place $k$ deleted.
 
 \begin{proposition}\label{prop:layers}
 The sets $F_0,\dots,F_{n-1}$ of an $(n,a,1)$ upcycle satisfy
 \begin{itemize}
-\item[(b)] for every $w\in A^n$, exactly one $k$ has $\delta_k(w)\in F_k$;
-\item[(c)] for $1\le k\le n-1$ and every $m\in A^{n-2}$, $\#\{c\in A:cm\in F_k\}=\#\{c\in A:mc\in F_{k-1}\}$.
+\item[(a)] for every $w\in A^n$, exactly one $k$ has $\delta_k(w)\in F_k$;
+\item[(b)] for $1\le k\le n-1$ and every $m\in A^{n-2}$, $\#\{c\in A:cm\in F_k\}=\#\{c\in A:mc\in F_{k-1}\}$.
 \end{itemize}
 \end{proposition}
 
 \begin{proof}
-A window with its wildcard at place $k$ and letter word $f$ covers exactly the words $w$ with $\delta_k(w)=f$. Two windows with the wildcard at the same place and the same letter word would cover the same words, so the windows with wildcard at place $k$ correspond bijectively to $F_k$, and the number of windows covering $w$ is $\#\{k:\delta_k(w)\in F_k\}$; exact cover gives (b). For (c), if the window at $i$ has its wildcard at place $k\ge1$, the window at $i+1$ has it at place $k-1$, and its letter word is that of the window at $i$ without the first letter, followed by the letter $u_{i+n}$. The shift $i\mapsto i+1$ is a bijection from the windows with wildcard at place $k$ to those with wildcard at place $k-1$, and it maps a window with letter word $cm$ to one with letter word $mc'$. Counting the windows with a given $m$ on both sides, and using the bijections with $F_k$ and $F_{k-1}$, gives (c).
+A window with its wildcard at place $k$ and letter word $f$ covers exactly the words $w$ with $\delta_k(w)=f$. Two windows with the wildcard at the same place and the same letter word would cover the same words, so the windows with wildcard at place $k$ correspond bijectively to $F_k$, and the number of windows covering $w$ is $\#\{k:\delta_k(w)\in F_k\}$; exact cover gives (a). For (b), if the window at $i$ has its wildcard at place $k\ge1$, the window at $i+1$ has it at place $k-1$, and its letter word is that of the window at $i$ without the first letter, followed by the letter $u_{i+n}$. The shift $i\mapsto i+1$ is a bijection from the windows with wildcard at place $k$ to those with wildcard at place $k-1$, and it maps a window with letter word $cm$ to one with letter word $mc'$. Counting the windows with a given $m$ on both sides, and using the bijections with $F_k$ and $F_{k-1}$, gives (b).
 \end{proof}
 
-For $a=2$ these are the coverage equations~(1) and the balance equations~(3) of He \cite[Section~3.1]{He26}, whose phase $j$ is the number of letters after the wildcard, that is $j=n-1-k$; He also records the equation $X_{n-1}=X_0$, which identifies $F_0$ and $F_{n-1}$ (both are the set of blocks between consecutive wildcards).
+For $a=2$ these conditions appear, in a different indexing, in He \cite[Section~3.1]{He26}.
 
-\paragraph{The formula for $(5,5,1)$.} Introduce a variable $x_{k,f}$ for each $k\in\{0,\dots,4\}$ and $f\in\Z_5^4$, meaning $f\in F_k$: $5\cdot5^4=3125$ variables. For each $w\in\Z_5^5$, condition (b) gives one clause $\bigvee_kx_{k,\delta_k(w)}$ and the $\binom52$ clauses $\neg x_{k,\delta_k(w)}\vee\neg x_{k',\delta_{k'}(w)}$. For each $k\in\{1,\dots,4\}$ and $m\in\Z_5^3$, condition (c) is an equation $\sum_cx_{k,cm}=\sum_cx_{k-1,mc}$ between two sums of five variables; writing $X$ and $Y$ for the two sets of variables, it implies, for every $0\le j\le4$, every $(j+1)$-subset $S$ of $X$ and every $(5-j)$-subset $T$ of $Y$, the clause $\neg\bigwedge S\vee\bigvee T$ (at least $j+1$ true on one side forces at least $j+1$ true on the other), and the same with $X$ and $Y$ exchanged. This gives $3125\cdot11=34{,}375$ clauses from (b) and $500\cdot2\cdot210=210{,}000$ from (c), $244{,}375$ in all, with no auxiliary variables. Every clause is a consequence of (b) or (c), so by Proposition~\ref{prop:layers} the values $x_{k,f}=[f\in F_k]$ of a $(5,5,1)$ upcycle satisfy the formula.
+\paragraph{The formula for $(5,5,1)$.} Introduce a variable $x_{k,f}$ for each $k\in\{0,\dots,4\}$ and $f\in\Z_5^4$, meaning $f\in F_k$: $5\cdot5^4=3125$ variables. For each $w\in\Z_5^5$, condition (a) gives one clause $\bigvee_kx_{k,\delta_k(w)}$ and the $\binom52$ clauses $\neg x_{k,\delta_k(w)}\vee\neg x_{k',\delta_{k'}(w)}$. For each $k\in\{1,\dots,4\}$ and $m\in\Z_5^3$, condition (b) is an equation $\sum_cx_{k,cm}=\sum_cx_{k-1,mc}$ between two sums of five variables; writing $X$ and $Y$ for the two sets of variables, it implies, for every $0\le j\le4$, every $(j+1)$-subset $S$ of $X$ and every $(5-j)$-subset $T$ of $Y$, the clause $\neg\bigwedge S\vee\bigvee T$ (at least $j+1$ true on one side forces at least $j+1$ true on the other), and the same with $X$ and $Y$ exchanged. This gives $3125\cdot11=34{,}375$ clauses from (a) and $500\cdot2\cdot210=210{,}000$ from (b), $244{,}375$ in all, with no auxiliary variables. Every clause is a consequence of (a) or (b), so by Proposition~\ref{prop:layers} the values $x_{k,f}=[f\in F_k]$ of a $(5,5,1)$ upcycle satisfy the formula.
+
+\paragraph{The formula for $(9,3,3)$.} Let $F$ be a $3$-subset of $\Z_9$ and $L=3^6=729$. The formula describes a cyclic word $u$ of length $L$ over $\Z_3\cup\{\D\}$ with $u_p=\D$ exactly for $p\bmod9\in F$. Its variables are $x_{p,c}$ (the letter at the letter position $p$ is $c$), $y_{q,f}$ (the window at $q$ has the letter word $f\in\Z_3^6$, that is, the window with its wildcards deleted) and $z_{r,f}$ (some window of class $r\in\Z_9$ has the letter word $f$), together with auxiliary variables (a sequential counter) that encode the condition that at most one of the $y_{q,f}$ with $q$ in a given class holds. Its clauses say that every letter position has exactly one letter; that $y_{q,f}$ holds if and only if the letters of the window at $q$ are those of $f$; that $z_{r,f}$ holds if and only if $y_{q,f}$ holds for some $q\equiv r\pmod9$, and for at most one such $q$; that for every $w\in\Z_3^9$ exactly one $r\in\Z_9$ has $z_{r,f}$ for the word $f$ of the letters of $w$ at the places in $\Pi_r$; and that $y_{q,000000}$ holds for some $0\le q<9$. A $(9,3,3)$ upcycle with frame $F$ satisfies all of them, with suitable values of the auxiliary variables, after a suitable rotation by a multiple of $9$, which keeps the frame: two windows of the same class with the same letter word would cover the same words, every word is covered by exactly one window, and the window that covers $0^9$ can be brought to a position in $[0,9)$.
 
 \begin{proof}[Proof of Theorem~\ref{thm:C}]
-\emph{$(5,5,1)$.} The formula above is unsatisfiable; a refutation in DRUP format has been produced by a SAT solver and verified by an independent checker (Section~\ref{sec:cert}). Hence no $(5,5,1)$ upcycle exists. \emph{$(9,3,3)$.} By rotation and reversal the frame may be taken from the $7$ classes of $3$-subsets of $\Z_9$ under rotation and reflection. For each class, a propositional encoding of the upcycle property, satisfied by every upcycle with that frame after a rotation by a multiple of $9$, is unsatisfiable; a refutation in DRUP format for each class has been verified by the same checker (Section~\ref{sec:cert}). \emph{Binary, $n=8$.} By \cite[Theorem~8.2 and Corollary~8.13]{FGKMM} the frame period is $4$ or $8$; two exhaustive searches over all $\binom82=28$ frames $F$, written independently of each other directly from the definition, find no binary upcycle with $d=2$, and a SAT encoding is unsatisfiable for all $28$ frames under two solvers (Section~\ref{sec:cert}). The case $d=3$ is contained in Theorem~\ref{thm:B} and was also confirmed by both searches over all $56$ frames.
+\emph{$(9,3,3)$.} By rotation and reversal the frame may be taken from the $7$ classes of $3$-subsets of $\Z_9$ under rotation and reflection. For one frame of each class the formula above is unsatisfiable; the seven refutations, in DRUP format, have been produced by a SAT solver and verified by an independent checker (Section~\ref{sec:cert}). Hence no $(9,3,3)$ upcycle exists. \emph{$(5,5,1)$.} The formula for this case is unsatisfiable as well, with a refutation in DRUP format verified by the same checker (Section~\ref{sec:cert}). Hence no $(5,5,1)$ upcycle exists.
 \end{proof}
 
 \begin{proof}[Proof of Corollary~\ref{cor:odd}]
@@ -461,33 +202,11 @@ n-d\ \ge\ \frac nm\,e(m),\qquad e(m)=m-D(m)+1.
 From \cite[Table~3]{FGKMM}: $e(5)=4$, $e(7)=4$, $e(9)=5$, and $e(m)\ge6$ for odd $11\le m\le39$; for $m\ge41$ we have $n\ge41$, and \cite[Remark~8.12]{FGKMM} gives $n-d>\sqrt{n-7/4}+1/2$, so $n-d\ge7$, and $n-d\ge10$ if $n\ge81$. If $L<2187$, then $a=3$ and $n-d\le6$, or $a=5$ and $n-d\le4$, or $a\ge7$ and $n-d\le3$ (as $5^5$, $7^4$ and $9^4$ exceed $2187$). The last case contradicts $n-d\ge4$. If $a=5$, $m$ is a power of $5$; $m=25$ gives $n-d\ge e(25)=9$ and $m\ge125$ gives $n-d\ge7$, so $m=5$, and $n-d\ge4n/5$ with $n-d\le4$ forces $(n,d)=(5,1)$, excluded by Theorem~\ref{thm:C}. If $a=3$, $m$ is a power of $3$ and $m\ge9$; $m=27$ gives $n-d\ge9$ and $m\ge81$ gives $n-d\ge7$, so $m=9$, and $n-d\ge5n/9$ with $n-d\le6$ forces $n=9$ and $d\in\{3,4\}$, excluded by Theorems~\ref{thm:C} and~\ref{thm:B}. So $L\ge2187$. If $L=2187=3^7$, then $a=3$ (since $n-d\ge4$) and $n-d=7$; then $m=27$ ($n-d\ge9$) and $m\ge81$ ($n-d\ge10$) are impossible, so $m=9$, and $5n/9\le7$ gives $n=9$, so $(n,a,d)=(9,3,2)$.
 \end{proof}
 
-\section{Remark: one wildcard and de Bruijn sequences}\label{sec:db}
-
-Let $n\mid N=a^{n-1}$ and let $u$ be a cyclic partial word of length $N$ whose wildcards are exactly the positions $i\equiv n-1\pmod n$. Fix $c_i\in\Z_a$ for each wildcard position and define the cyclic word $s$ of length $aN$ by $s_{i+tN}=u_i$ if $u_i$ is a letter and $s_{i+tN}=c_i+t$ if $u_i=\D$ ($0\le i<N$, $t\in\Z_a$).
-
-\begin{remark}\label{rem:db}
-The word $u$ is an upcycle if and only if $s$ is a de Bruijn cycle of span $n$ over $\Z_a$, and then $s_{i+N}-s_i=[\,i\equiv n-1\pmod n\,]$ for all $i$ (at $t=a-1$ the difference is $c_i-(c_i+a-1)=1$). Conversely, every de Bruijn cycle $s$ of length $aN$ with this difference property arises in this way from an upcycle, with $c_i=s_i$. Indeed, since $n\mid N$, the $a$ windows of $s$ at $i+tN$, $t\in\Z_a$, agree with the window of $u$ at $i$ at its letter places and take the $a$ values $c+t$ at its wildcard place; so the windows of $s$ are exactly the completions of the windows of $u$, and $s$ is de Bruijn if and only if no word is covered twice by $u$. In the notation of \cite[Theorem~6.3]{FGKMM}, this is the case $\delta=d=1$ of its lifts, the perfect necklace being the sequence of fillings $c_i+t$.
-\end{remark}
-
-For a periodic sequence $s$ of period $P$ over a field, the linear complexity is $P-\deg\gcd(x^P-1,S(x))$ with $S(x)=\sum_{i<P}s_ix^i$ (a standard identity). Over $\F_p$, $n\mid p^{n-1}$ forces $n=p^j$.
-
-\begin{remark}\label{rem:lc}
-Let $p$ be prime, $n=p^j$, $N=p^{n-1}$, $P=pN=p^n$, and let $s$ be a sequence of period $P$ over $\F_p$ with $s_{i+N}-s_i=e_{i\bmod n}$ for a vector $e\in\F_p^n$ with $\sum_je_j\ne0$. Then $s$ has linear complexity $N+n$. In particular this holds for the de Bruijn cycle of Remark~\ref{rem:db} built from an $(n,p,1)$ upcycle, where $e$ is a unit vector.
-\end{remark}
-
-\begin{proof}
-In $\F_p[x]$, $x^P-1=(x-1)^P$ and $x^n-1=(x-1)^n$. Modulo $x^P-1$, $(1-x^N)S(x)\equiv\sum_{i<P}e_{i\bmod n}x^i=E(x)\,(x^P-1)/(x^n-1)=E(x)(x-1)^{P-n}$ with $E(x)=\sum_{j<n}e_jx^j$ and $E(1)\ne0$. If $S=(x-1)^vU$ with $U(1)\ne0$, the left side has $(x-1)$-adic order $N+v$ if this is less than $P$; the right side has order $P-n<P$. Hence $v=P-n-N$, $\gcd(x^P-1,S)=(x-1)^{P-n-N}$, and the linear complexity is $N+n$.
-\end{proof}
-
-Blackburn, Etzion and Paterson proved that a de Bruijn sequence of span $n$ over $\F_p$ has linear complexity at least $p^{n-1}+n$, except when $p=n=2$ \cite[Corollary~20]{BEP96}; for odd $p$ this bound is not attained for span $2$ \cite[Theorem~22]{BEP96}, nor for $p=3$ and span $3$, where the least linear complexity is $17$ \cite[Table~V]{BEP96}. Remark~\ref{rem:lc} shows that every $(n,p,1)$ upcycle would give a de Bruijn sequence attaining this bound. Remark~\ref{rem:lc} gives no converse: it holds for every difference vector $e$ with nonzero sum, whereas upcycles give only unit vectors; so Theorem~\ref{thm:C} does not decide whether the bound $5^4+5=630$ is attained by a de Bruijn sequence of span $5$ over $\F_5$.
-
 \section{Certificates and programs}\label{sec:cert}
 
 The supplementary material contains the programs and data listed below. File names refer to the package; each item says what it checks and how.
 
-\paragraph{Theorem~\ref{thm:A}.} The proof uses no computation. As checks: \texttt{build\_binary\_upcycle.py} builds, for $d=3,\dots,7$, a $\Pi$-alternating function along a spanning tree of $\Gamma_d$ (containing the edge $v$ for even $d$) and an Euler circuit of its overlap graph, and writes the words \texttt{words/binary\_d3.txt} to \texttt{words/binary\_d7.txt}; the separate program \texttt{verify\_upcycle.py} tests a cyclic word against the definition only (every window has $d$ wildcards, and a counter for each of the $a^n$ words shows that each is covered exactly once). It accepts the five words, with wildcards exactly at the positions $0\bmod4$ (the word for $d=7$ has length $2^{21}$ and takes $49$\,s), and rejects corrupted copies at every $d$. The word of Example~\ref{ex:12} is \texttt{words/example\_12\_2\_3.txt}; the program \texttt{check\_paper\_word.py} confirms that the triples printed in the example spell this word, and \texttt{check\_upcycle.py}, a second program written from the definition, confirms that it has $512$ symbols, wildcards exactly at $0\bmod4$, three wildcards per window, and covers each of the $4096$ binary words once. The program \texttt{check\_register\_functions.py} confirms that the functions of Examples~\ref{ex:12} and~\ref{ex:d4} and those obtained from the spanning trees chosen by $20$ random edge orders for each $d=3,\dots,8$ are admissible, and that exactly $2$, $0$, $2$ and $10$ functions on $d=1,2,3,4$ bits are admissible. The program \texttt{multiply\_alphabet.py} applies \cite[Theorem~5.1]{FGKMM} to \texttt{words/binary\_d3.txt}, a second Euler circuit of the overlap graph of Example~\ref{ex:12} (the program uses the complementary function, and $\cW(1-\varphi)=\cW(\varphi)$ because the set of windows of $B$ is closed under complementing the letters), with a perfect necklace obtained as an Euler tour of an astute graph \cite[Section~2.1]{FGKMM}, and \texttt{verify\_upcycle.py} accepts the resulting $(12,4,3)$ and $(12,6,3)$ upcycles \nolinkurl{words/binary_12_4_3.txt} and \nolinkurl{words/binary_12_6_3.txt}. The witness \texttt{UPCYCLE\_4\_8\_2.txt} of \cite{He26} was accepted as an $(8,4,2)$ upcycle by a program written from the definition; it is a file of that record and is not part of the supplementary material.
-
-\paragraph{Theorem~\ref{thm:B}.} The program \texttt{anchored\_tree/anchored\_tree.go} builds the anchored trees for all $\binom nd$ frames and writes one certificate per pair, \texttt{certificates/tree\_$n$\_$d$.txt}. Each line is a certified node: the frame (a string over $\{\texttt{.},\texttt{*}\}$ with \texttt{*} at the places in $F$), the left end of the interval, the string of labels and wildcards, and then either \texttt{C} $i$ $j$ (a conflict between the windows at $i$ and $j$) or \texttt{W} $w$ $b_0\cdots b_{n-1}$ (a dead word with the positions of the windows $X_r$). The checker \texttt{check\_tree\_certificate.py}, a Python program of about $80$ lines written separately from the tree builder, walks every tree from the root in the fill order of Section~\ref{sec:tree}, treats a node with a certificate line as a leaf and verifies its witness against the definitions (C) and (W), expands every other node, and fails if a branch reaches length $4n$ without a certified node. It performs no search: every witness is read from the file. Table~\ref{tab:cert} lists the certificates; each is checked in under a second, while building the trees took from a fraction of a second up to $392$\,s for $(12,6)$. As controls, replaying five real upcycles through the tree program, among them \texttt{words/example\_12\_2\_3.txt} and \texttt{words/binary\_d4.txt}, fires neither test, and the checker rejects a certificate from which one line has been removed and a certificate in which one witness has been altered.
+\paragraph{Theorem~\ref{thm:B}.} The program \texttt{anchored\_tree/anchored\_tree.go} builds the anchored trees for all $\binom nd$ frames and writes one certificate per pair, \texttt{certificates/tree\_$n$\_$d$.txt}. Each line is a certified node: the frame (a string over $\{\texttt{.},\texttt{*}\}$ with \texttt{*} at the places in $F$), the left end of the interval, the string of labels and wildcards, and then either \texttt{C} $i$ $j$ (a conflict between the windows at $i$ and $j$) or \texttt{W} $w$ $b_0\cdots b_{n-1}$ (a dead word with the positions of the windows $X_r$). The checker \texttt{check\_tree\_certificate.py}, a Python program of about $80$ lines written separately from the tree builder, walks every tree from the root in the fill order of Section~\ref{sec:tree}, treats a node with a certificate line as a leaf and verifies its witness against the definitions (C) and (W), expands every other node, and fails if a branch reaches length $4n$ without a certified node. It performs no search: every witness is read from the file. Table~\ref{tab:cert} lists the certificates; each is checked in under a second, while building the trees took from a fraction of a second up to $392$\,s for $(12,6)$. As controls, replaying five real upcycles through the tree program, among them a $(12,2,3)$ and a $(16,2,4)$ upcycle (\texttt{words/example\_12\_2\_3.txt} and \texttt{words/binary\_d4.txt}), fires neither test, and the checker rejects a certificate from which one line has been removed and a certificate in which one witness has been altered.
 
 \begin{table}[ht]
 \centering
@@ -505,15 +224,15 @@ $(12,6)$&924&5933&4951&982&19&7&273 KB
 \caption{The certificates of Theorem~\ref{thm:B}: number of frames, certified nodes (lines), leaves closed by each test, span (largest interval length), largest number of labels, and file size. In every row the span is at most $2^{n-d}$.}\label{tab:cert}
 \end{table}
 
-\paragraph{Theorem~\ref{thm:C}, $(5,5,1)$.} The generator \texttt{layer\_cnf.py} (its formula part is about twenty-five lines) writes the formula of Section~\ref{sec:layers} in DIMACS format, \texttt{certificates/layer\_5\_5.cnf} ($3125$ variables, $244{,}375$ clauses, $7.5$\,MB). The SAT solver Glucose~4 (through PySAT) reports it unsatisfiable in a few seconds and produces a refutation in DRUP format; the shipped refutation \texttt{certificates/layer\_5\_5.drup} has $41{,}431$ lines, of which $23{,}701$ are lemmas and the rest deletions ($5.7$\,MB). The checker \texttt{rup\_check/rup\_check.go}, a forward reverse-unit-propagation checker of under $300$ lines written separately from the solvers, verifies that every lemma of the proof follows by unit propagation from the formula and the earlier lemmas and that propagation at the root reaches a conflict; it ignores deletion lines, which only keeps implied clauses and so remains sound. It accepts the shipped proof, and the one that Glucose regenerates, in under $8$\,s each, and rejects a truncated proof, an empty proof and a proof for a different formula. Any DRUP checker can be used instead. As controls, the generator's formulas for $(n,a)=(4,2)$, $(4,4)$, $(4,6)$ and $(8,2)$ are satisfied by the layers of real upcycles (no clause falsified) and the formula for $(3,3)$ is unsatisfiable, in accordance with the non-existence for $n\le3$ \cite{GGH18}. The unsatisfiability therefore rests on Proposition~\ref{prop:layers}, the generator, the proof file and a RUP checker; we have no human-readable proof.
+\paragraph{Theorem~\ref{thm:C}, $(9,3,3)$.} The program \texttt{frame\_sat.py} writes the formula of Section~\ref{sec:layers} for a given frame. The program \texttt{frame\_classes.py} confirms that the frames $\{0,1,2\}$, $\{0,1,3\}$, $\{0,1,4\}$, $\{0,1,5\}$, $\{0,2,4\}$, $\{0,2,5\}$ and $\{0,3,6\}$ represent the $7$ classes. For each of them the formula, in DIMACS format, has $1{,}064{,}340$ variables and $6{,}556{,}384$ clauses ($120$\,MB); the formulas are not shipped, but are identified by their SHA-256 in \texttt{certificates/frame\_9\_3\_3/SHA256SUMS.txt}. The shipped DRUP refutations (\texttt{certificates/frame\_9\_3\_3/}), produced by Glucose~4 through PySAT, have $16$ to $343$ lemmas and at most $31$\,KB; Glucose~4 regenerates the one for $\{0,1,2\}$ byte for byte, and the checker \texttt{rup\_check} described below accepts each in at most $9$\,s and rejects the refutation for $\{0,3,6\}$ when it is checked against the formula for $\{0,1,2\}$. CaDiCaL~1.5.3 also reports the class of $\{0,1,2\}$ unsatisfiable. As a control, the same encoding finds a $(4,4,1)$ upcycle, which passes the definition check of \texttt{check\_upcycle.py}.
 
-\paragraph{Theorem~\ref{thm:C}, $(9,3,3)$.} The program \texttt{frame\_sat.py} encodes, for a given frame, the existence of a cyclic word of length $729$ with that frame in which every word is covered exactly once (variables for the letters, for the letter strings of the windows, and for the letter strings present in each class; at most one window of each class with a given letter string, and exactly one covering class for every word), with the only symmetry reduction that the anchor starts in $[0,9)$. Every upcycle with that frame, rotated by a multiple of $9$ so that its anchor starts in $[0,9)$, satisfies the formula. The program \texttt{frame\_classes.py} confirms that the frames $\{0,1,2\}$, $\{0,1,3\}$, $\{0,1,4\}$, $\{0,1,5\}$, $\{0,2,4\}$, $\{0,2,5\}$ and $\{0,3,6\}$ represent the $7$ classes. For each of them \texttt{frame\_sat.py} writes the formula in DIMACS format ($1{,}064{,}340$ variables, $6{,}556{,}384$ clauses, $120$\,MB); the formulas are not shipped, but are identified by their SHA-256 in \texttt{certificates/frame\_9\_3\_3/SHA256SUMS.txt}. The shipped DRUP refutations (\texttt{certificates/frame\_9\_3\_3/}), produced by Glucose~4 through PySAT, have $16$ to $343$ lemmas and at most $31$\,KB; Glucose~4 regenerates the one for $\{0,1,2\}$ byte for byte, and \texttt{rup\_check} accepts each in at most $9$\,s and rejects the refutation for $\{0,3,6\}$ when it is checked against the formula for $\{0,1,2\}$. CaDiCaL~1.5.3 also reports the class of $\{0,1,2\}$ unsatisfiable. As a control, the same encoding finds a $(4,4,1)$ upcycle, which passes the definition check of \texttt{check\_upcycle.py}.
+\paragraph{Theorem~\ref{thm:C}, $(5,5,1)$.} The generator \texttt{layer\_cnf.py} (its formula part is about twenty-five lines) writes the formula of Section~\ref{sec:layers} in DIMACS format, \texttt{certificates/layer\_5\_5.cnf} ($3125$ variables, $244{,}375$ clauses, $7.5$\,MB). The SAT solver Glucose~4 (through PySAT) reports it unsatisfiable in a few seconds and produces a refutation in DRUP format; the shipped refutation \texttt{certificates/layer\_5\_5.drup} has $41{,}431$ lines, of which $23{,}701$ are lemmas and the rest deletions ($5.7$\,MB). The checker \texttt{rup\_check/rup\_check.go}, a forward reverse-unit-propagation checker of under $300$ lines written separately from the solvers, verifies that every lemma of the proof follows by unit propagation from the formula and the earlier lemmas and that propagation at the root reaches a conflict; it ignores deletion lines, which only keeps implied clauses and so remains sound. It accepts the shipped proof, and the one that Glucose regenerates, in under $8$\,s each, and rejects a truncated proof, an empty proof and a proof for a different formula. Any DRUP checker can be used instead. As controls, the generator's formulas for $(n,a)=(4,2)$, $(4,4)$, $(4,6)$ and $(8,2)$ are satisfied by the sets $F_0,\dots,F_{n-1}$ of real upcycles (no clause falsified) and the formula for $(3,3)$ is unsatisfiable, in accordance with the non-existence for $n\le3$ \cite{GGH18}. The non-existence of $(5,5,1)$ upcycles therefore rests on Proposition~\ref{prop:layers}, the generator, the proof file and a RUP checker; we have no human-readable proof.
 
-\paragraph{Theorem~\ref{thm:C}, binary $n=8$.} Two exhaustive searches, written independently of each other from the definition, decide the case $d=2$ over all $28$ frames. The program \nolinkurl{exhaustive_search/exhaustive_search.go} fills the letters in cyclic order, rejecting a window as soon as one of its words is already covered; it finds no solution ($28{,}204{,}224$ nodes, $4.4$\,s), finds $4$ upcycles per frame for $(4,2,1)$, and accepts \texttt{words/example\_12\_2\_3.txt} and \texttt{words/binary\_d4.txt} when fed through the same window test. \texttt{search\_n8.py}, a separate depth-first search that fixes the anchor at position $0$ and uses no other reduction, finds none ($92{,}470$ nodes); forced along known upcycles it accepts them, and it cuts copies with one letter changed. \texttt{sat\_n8.py} encodes the condition that no two windows agree at all common letter places (Lemma~\ref{lem:agree}) and is unsatisfiable for all $28$ frames under Glucose~4 and MiniSat~2.2. Both searches also find no binary upcycle with $n=8$ and $d=3$. There is no proof certificate for this case: it rests on these three programs.
+\paragraph{Binary window length $8$.} The case $(8,2,2)$, excluded in \cite{Bu26b} and not covered by Theorem~\ref{thm:B}, was confirmed over all $28$ frames by two exhaustive searches written independently of each other from the definition, \nolinkurl{exhaustive_search/exhaustive_search.go} and \texttt{search\_n8.py}, and by a SAT encoding, \texttt{sat\_n8.py}, which is unsatisfiable for all $28$ frames under Glucose~4 and MiniSat~2.2. There is no proof certificate for these runs.
 
-\paragraph{Remark~\ref{rem:lc}.} The program \texttt{linear\_complexity.py} checks the identity of Remark~\ref{rem:db} on real one-wildcard upcycles and computes, by the Berlekamp--Massey algorithm, the linear complexity of sequences of the shape of Remark~\ref{rem:lc}; it finds $N+n$ in all cases tested, for instance $12$ and $136$ for binary upcycles with $n=4$ and $n=8$, and $630$ over $\F_5$ for the difference vector $11000$.
+\paragraph{An $(8,4,2)$ upcycle.} The program \nolinkurl{build_8_4_2.py} builds the $(8,4,2)$ upcycle \nolinkurl{words/example_8_4_2.txt}, of length $4096$, as an Euler circuit, by a column lift of the cycle $(001\D110\D)$ as in \cite{He26}. The programs \texttt{check\_upcycle.py} and \texttt{verify\_upcycle.py}, written independently of each other from the definition, confirm that it covers each of the $65{,}536$ words exactly once.
 
-\paragraph{Formalization.} The folder \texttt{lean/} contains a formalization in Lean~4 \cite{Lean} with Mathlib \cite{Mathlib}, with no unproved steps (\texttt{sorry}). It defines upcycles and proves, with every proof checked by the Lean kernel, the periodicity of the wildcards \cite[Lemma~14]{CKMS17}, the identity $L\,a^d=a^n$, the fact that the word of Example~\ref{ex:12} is an upcycle, the last assertion of Theorem~\ref{thm:lift} (an admissible function gives an upcycle of length $2^{3d}$ with wildcards exactly at the positions $0\bmod4$, including the existence of Euler circuits and Lemma~\ref{lem:period}(ii) for period~$2$), and the existence of an admissible function for every $d\ge3$; together these give Theorem~\ref{thm:A}. It also proves Lemma~\ref{lem:sound} and Proposition~\ref{prop:tree} for a certificate checker written in Lean, which, evaluated as compiled code (\texttt{native\_decide}), accepts the eight certificates; this gives Theorem~\ref{thm:B}.
+\paragraph{Formalization.} The folder \texttt{lean/} contains a formalization in Lean~4 \cite{Lean} with Mathlib \cite{Mathlib}, with no unproved steps (\texttt{sorry}). It defines upcycles and proves the periodicity of the wildcards \cite[Lemma~14]{CKMS17}, the identity $L\,a^d=a^n$, and Lemma~\ref{lem:sound} and Proposition~\ref{prop:tree} for a certificate checker written in Lean, which, evaluated as compiled code (\texttt{native\_decide}), accepts the eight certificates; this gives Theorem~\ref{thm:B}. It also contains the proof of the existence statement in Remark~\ref{rem:constr}, checked by the Lean kernel. Theorem~\ref{thm:C} is not formalized.
 
 \section{The table of undecided cases}\label{sec:table}
 
@@ -524,21 +243,21 @@ Table~\ref{tab:4} updates \cite[Table~4]{FGKMM}. Its rows are those of the origi
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{lll|l|l|l}
 $n$&$a$&$d$&excluded&exists&open\\\hline
-4&$2k$&1&&all $k$ \cite{GGH18}&\\
+4&$2k$&1&&all $k$ \cite{CKMS17,GGH18}&\\
 5&$5k$&1&$k=1$ (Thm.~\ref{thm:C})&&$k\ge2$\\
 6&$6k$&$\le2$&$d=2$ (Thm.~\ref{thm:B})&&$d=1$\\
 7&$7k$&$\le3$&$d=3$ (Thm.~\ref{thm:B})&&$d=1,2$\\
 8&$2k$&$\le3$&$d=3$ (Thm.~\ref{thm:B});&$d=1$: all $k$ \cite{FGKMM};&\\
-&&&$d=2$, $k=1$ (Thm.~\ref{thm:C})&$d=2$: $k\ge2$ \cite{He26}&\\
+&&&$d=2$, $k=1$ \cite{Bu26b}&$d=2$: $k\ge2$ \cite{He26}&\\
 9&$3k$&$\le4$&$d=4$ (Thm.~\ref{thm:B});&&$d=1,2$;\\
 &&&$d=3$, $k=1$ (Thm.~\ref{thm:C})&&$d=3$: $k\ge2$\\
 10&$10k$&$\le5$&$d=4,5$ (Thm.~\ref{thm:B})&&$d\le3$\\
 &$5k$, $k$ odd&2&&&all\\
 11&$11k$&$\le5$&$d=5$ (Thm.~\ref{thm:B})&&$d\le4$\\
-12&$6k$&$\le6$&$d=6$ (Thm.~\ref{thm:B})&$d=3$: all $k$ (Cor.~\ref{cor:mult})&$d=1,2,4,5$\\
-&$2k$, $3\nmid k$&3&&all $k$ (Cor.~\ref{cor:mult})&
+12&$6k$&$\le6$&$d=6$ (Thm.~\ref{thm:B})&$d=3$: all $k$ \cite{Bu26a}&$d=1,2,4,5$\\
+&$2k$, $3\nmid k$&3&&all $k$ \cite{Bu26a}&
 \end{tabular}
-\caption{The cases of \cite[Table~4]{FGKMM}, with $n=12$, $a=6k$ in place of $12k$. The entry ``$d=2$: $k\ge2$'' for $n=8$ rests on the unrefereed record \cite[Theorem~2]{He26}; for even $k$ it also follows from the $(8,4,2)$ witness of that record (Section~\ref{sec:cert}) and \cite[Corollary~5.2]{FGKMM}. The entries for $n=12$, $d=3$ are proved here; for even $a\ge4$ they are also stated in \cite[Theorem~2]{He26}.}\label{tab:4}
+\caption{The cases of \cite[Table~4]{FGKMM}, with $n=12$, $a=6k$ in place of $12k$. The entry ``$d=2$: $k\ge2$'' for $n=8$ rests on the unrefereed record \cite[Theorem~2]{He26}, which is no longer available; for even $k$ it also follows from the $(8,4,2)$ upcycle of Section~\ref{sec:cert} and \cite[Corollary~5.2]{FGKMM}. The exclusion of $d=2$, $k=1$ for $n=8$ is from the unrefereed manuscript \cite{Bu26b} and was confirmed by the searches of Section~\ref{sec:cert}. The entries for $n=12$, $d=3$ follow from the binary upcycle of \cite[Theorem~1]{Bu26a} (see also Remark~\ref{rem:constr}) and \cite[Corollary~5.2]{FGKMM}; for even $a\ge4$ they are also stated in \cite[Theorem~2]{He26}.}\label{tab:4}
 \end{table}
 
 \section{Open questions}\label{sec:open}
@@ -547,9 +266,7 @@ $n$&$a$&$d$&excluded&exists&open\\\hline
 \item Does a nontrivial upcycle exist over an alphabet of odd size \cite[Section~6]{CKKP}? By Corollary~\ref{cor:odd} it has length at least $2187$.
 \item Does a $(9,3,2)$ upcycle exist? It is the shortest candidate over an odd alphabet.
 \item Is $d\le D(n)-2$ for every upcycle with $n\ge6$? Corollary~\ref{cor:Dn} proves it for $6\le n\le12$.
-\item Is there a human-readable proof of the non-existence of $(5,5,1)$ upcycles? The balance conditions (c) at all transitions, together with exact cover, are what the formula refutes.
-\item Is every binary upcycle of frame period $4$ a lift $\cW(\varphi)$ of one of the four $(4,2,1)$ upcycles with wildcards at $0\bmod4$? If so, Theorem~\ref{thm:lift} describes all of them.
-\item Do binary upcycles of frame period $8$ exist for window lengths $n\ge16$, for instance lifts of the binary $(8,2,1)$ upcycles by a function on the eight columns of a window, in analogy with Section~\ref{sec:lift}?
+\item Is there a human-readable proof of the non-existence of $(5,5,1)$ upcycles? The formula refutes the two conditions of Proposition~\ref{prop:layers} together. Budnitz \cite[Theorem~1]{Bu26c} refutes, also by computer, exact cover together with the condition that every window has a predecessor and a successor.
 \end{enumerate}
 
 \section*{Acknowledgements}
@@ -559,22 +276,21 @@ Bal\'azs Pej\'o was supported by the J\'anos Bolyai Research Scholarship of the 
 Bal\'azs Pej\'o, working with Claude Opus, found the results of this paper. Claude Opus wrote the arguments, the programs and the text, and Claude Fable and Claude Mythos checked them. The author takes full responsibility for the content of the published article.
 
 \section*{Data availability statement}
-The supplementary material, available at \url{https://github.com/pidzso/hp17}, contains the programs and data described in Section~\ref{sec:cert}: the certificates of Theorem~\ref{thm:B} with their checker and the tree builder, the formula and DRUP refutation for $(5,5,1)$ with their generator and checker, the DRUP refutations for the seven frame classes of $(9,3,3)$ with the generator of their formulas and the SHA-256 of each formula, the programs used for binary window length $8$, the words of Section~\ref{sec:register} and of the checks, the programs that verify them, and the Lean formalization in the folder \texttt{lean/}.
+The supplementary material, available at \url{https://github.com/pidzso/hp17}, contains the programs and data described in Section~\ref{sec:cert}: the certificates of Theorem~\ref{thm:B} with their checker and the tree builder, the DRUP refutations for the seven frame classes of $(9,3,3)$ with the generator of their formulas and the SHA-256 of each formula, the formula and DRUP refutation for $(5,5,1)$ with their generator and checker, the programs used for binary window length $8$, the $(8,4,2)$ upcycle with its generator and two checkers, and the Lean formalization in the folder \texttt{lean/}. The folder \texttt{long/} contains a longer version of this paper with the full proof of the statement in Remark~\ref{rem:constr}.
 
 {\small\begin{thebibliography}{99}
-\bibitem{BEP96} S.~R. Blackburn, T. Etzion and K.~G. Paterson, Permutation polynomials, de Bruijn sequences, and linear complexity, \emph{J. Combin. Theory Ser. A} \textbf{76} (1996), 55--82. doi:10.1006/jcta.1996.0088.
 \bibitem{Bu26a} J. Budnitz, Binary universal partial cycles with equally spaced wildcards, manuscript, 17 December 2026, \url{https://jacobbudnitz.com/manuscripts/equally-spaced-wildcards.pdf}. Unrefereed.
 
 \bibitem{Bu26b} J. Budnitz, Binary universal partial cycles of order eight with multiple wildcards, manuscript, 17 December 2026, \url{https://jacobbudnitz.com/manuscripts/binary-upcycles-eight.pdf}. Unrefereed.
 
 \bibitem{Bu26c} J. Budnitz, No universal partial cycle of order five on five symbols, manuscript, 17 December 2026, \url{https://jacobbudnitz.com/manuscripts/five-symbol-upcycles.pdf}. Unrefereed.
 
-\bibitem{CKKP} W.~D. Carey, M.~D. Kearney, R. Kirsch and S. Popescu, Universal partial tori, \emph{Des. Codes Cryptogr.} (2025), doi:10.1007/s10623-025-01609-9. arXiv:2409.12417.
+\bibitem{CKKP} W.~D. Carey, M.~D. Kearney, R. Kirsch and S. Popescu, Universal partial tori, \emph{Des. Codes Cryptogr.} \textbf{93} (2025), 2803--2822. doi:10.1007/s10623-025-01609-9. arXiv:2409.12417.
 \bibitem{CKMS17} H.~Z.~Q. Chen, S. Kitaev, T. M\"utze and B.~Y. Sun, On universal partial words, \emph{Discrete Math. Theor. Comput. Sci.} \textbf{19}(1) (2017), Paper 16. doi:10.23638/DMTCS-19-1-16. arXiv:1601.06456.
 \bibitem{Co26} T. Correia, Binary universal partial cycles of diamondicity one at every power-of-two order from four, preprint, version 2.0, Zenodo, 8 December 2026, \url{https://doi.org/10.5281/zenodo.24963594}. Unrefereed; the record states that OpenAI Codex developed the proof, the code and a Lean~4 formalization, and that the work has been reviewed by machine only, with independent human review pending.
 \bibitem{FGKMM} D. Fillmore, B. Goeckner, R. Kirsch, K. Martin and D. McGinnis, The existence and structure of universal partial cycles, \emph{Des. Codes Cryptogr.} \textbf{94} (2026), Article 152. doi:10.1007/s10623-026-01841-x. arXiv:2310.13067v3.
 \bibitem{GGH18} B. Goeckner, C. Groothuis, C. Hettle, B. Kell, P. Kirkpatrick, R. Kirsch and R. Solava, Universal partial words over non-binary alphabets, \emph{Theoret. Comput. Sci.} \textbf{713} (2018), 56--65. doi:10.1016/j.tcs.2017.12.022. arXiv:1611.03928.
-\bibitem{He26} Z. He, Exact enumeration and multidiamond constructions for universal partial cycles, preprint, version 1.0, Zenodo, 13 December 2026, \url{https://doi.org/10.5281/zenodo.25147450}, no longer available there on 23 December 2026. Unrefereed; the record includes code and output files and does not state how the work was produced.
+\bibitem{He26} Z. He, Exact enumeration and multidiamond constructions for universal partial cycles, preprint, version 1.0, Zenodo, 13 December 2026, \url{https://doi.org/10.5281/zenodo.25147450}, removed there on 18 December 2026. Unrefereed; the record included code and output files and did not state how the work was produced.
 \bibitem{Lean} L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming language, in: \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science (LNAI) 12699, Springer, 2021, 625--635. doi:10.1007/978-3-030-79876-5\_37.
 \bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, 367--381. doi:10.1145/3372885.3373824.
 \bibitem{Pu26} puzi12138, Single-wildcard upcycles, GitHub repository, created 30 November 2026, last changed 3 December 2026, \url{https://github.com/puzi12138/binary-single-wildcard-upcycles}. Unrefereed; the repository contains a proof and a verification script and does not state how the work was produced.

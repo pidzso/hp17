@@ -1,5 +1,5 @@
-# check_paper_word.py : the (12,2,3) word printed in Example 24 of the paper equals a word file.
-# usage: python check_paper_word.py hp17.tex words/example_12_2_3.txt
+# check_paper_word.py : the (12,2,3) word printed in Example 24 of long/hp17-long.pdf equals a word file.
+# usage: python check_paper_word.py long/hp17-long.tex words/example_12_2_3.txt
 # Reads the 128 triples x1x2x3 printed in the center environment of Example 24 (label ex:12) of the LaTeX source,
 # forms the cyclic word *x1x2x3*x1x2x3..., and compares it with the file symbol by symbol. Standard library only.
 import re, sys

@@ -1,4 +1,4 @@
-// anchored_tree: anchored case tree for (n, a, d) universal partial cycles (Section 5 of the paper).
+// anchored_tree: anchored case tree for (n, a, d) universal partial cycles (Section 3 of the paper).
 // Standard library only; build with "go build" in this folder. The anchor window (covering the constant word)
 // sits at positions 0..n-1 of an integer line, all its letters are label 0.
 // The frame is a d-subset F of Z_n: position p is a wildcard iff p mod n is in F.

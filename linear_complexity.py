@@ -1,4 +1,4 @@
-# linear_complexity.py: checks for Remarks 30 and 31 of the paper (needs numpy).
+# linear_complexity.py: checks for Remarks 30 and 31 of long/hp17-long.pdf (needs numpy).
 # usage: python linear_complexity.py WORDSDIR
 # 1. For real one-wildcard upcycles u (length N = a^(n-1)): the lift s(i + tN) = u_i at letters,
 #    = t at wildcards, is a span-n de Bruijn sequence, and s(i+N) - s(i) is the indicator of the

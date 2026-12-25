@@ -1,4 +1,4 @@
-# check_tree_certificate.py: search-free checker of an anchored-tree certificate (Section 5 of the paper), standard library only.
+# check_tree_certificate.py: search-free checker of an anchored-tree certificate (Section 3 of the paper), standard library only.
 # usage: python check_tree_certificate.py n d CERTFILE [SPANCAP]
 # Do not run it with python -O, which removes the assert statements that carry the checks.
 # It walks the whole anchored tree itself (every d-subset of Z_n as frame; anchor window at 0..n-1
